@@ -13,4 +13,6 @@ it('applique un pack partiel et signale les erreurs', () => {
   expect(BY_ID.gelino.names[0]).toBe('Gélino')
   expect(BY_ID.piafel.traits).toEqual(['vent', 'cracheur'])
   expect(bad).toHaveLength(4)
+  expect(applyPack({ creatures: { lumette: { images: ['', 'x.png', ''] } } })).toEqual([])
+  expect(BY_ID.lumette.images).toEqual(['', '/pack/x.png', ''])
 })
