@@ -27,13 +27,29 @@ Importer le dépôt dans Vercel : le préréglage Vite est détecté, aucun rég
 | `src/art/creature.ts` | Dessins SVG originaux |
 | `src/App.vue`, `src/components/` | Interface |
 
-## Modifier les créatures
+## Remplacer le contenu avec un pack
 
-Chaque entrée de `CREATURES` dans `data.ts` contient les trois noms, les synergies, les stats et le pouvoir.
-Le champ facultatif `images` remplace le dessin par trois fichiers placés dans `public/` :
-
-```ts
-images: ['/sprites/pincou-1.png', '/sprites/pincou-2.png', '/sprites/pincou-3.png']
+```bash
+npm run pack:modele   # crée public/pack/pack.json avec tout le contenu actuel
 ```
 
-Garde l'`id` : les parties sauvegardées s'en servent.
+Modifie ensuite `pack.json` et dépose tes images à côté, dans `public/pack/` :
+
+```json
+{
+  "traits": { "ecume": { "name": "Nouveau nom", "color": "#3f9fb5" } },
+  "creatures": {
+    "pincou": {
+      "names": ["Forme 1", "Forme 2", "Forme 3"],
+      "traits": ["roche", "pince"],
+      "images": ["forme1.png", "forme2.png", "forme3.png"]
+    }
+  }
+}
+```
+
+- Garde les identifiants (`pincou`, `ecume`…) : le jeu et les sauvegardes s'en servent.
+- Tout est facultatif. Ce qui manque garde sa version d'origine, et une image introuvable laisse place au dessin.
+- Les images sont mieux carrées, sur fond transparent, tournées vers la droite. Les ennemis sont retournés.
+- Une entrée invalide est ignorée et signalée dans la console du navigateur.
+- Les effets des synergies, les stats et les pouvoirs se règlent dans `src/engine/data.ts`.
