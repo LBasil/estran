@@ -69,3 +69,11 @@ describe('partie', () => {
   })
   it('plafonne les intérêts', () => { expect(interest(9)).toBe(0); expect(interest(99)).toBe(5) })
 })
+describe('fiche', () => {
+  it('une créature seule n’a aucun bonus de synergie', () => {
+    for (const d of CREATURES) {
+      const f = new Combat([{ id: d.id, star: 1, cell: 0 }], [], 1).units[0]
+      expect([f.maxHp, f.ad, f.as, f.armor, f.crit]).toEqual([d.hp, d.ad, d.as, d.armor, 0])
+    }
+  })
+})

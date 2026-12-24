@@ -7,8 +7,18 @@ export type AbilityKind = 'frappe' | 'vague' | 'soin' | 'bouclier' | 'etourdit' 
 export type Star = 1 | 2 | 3
 export type Cost = 1 | 2 | 3 | 4 | 5
 
+export type Role = 'tank' | 'melee' | 'tir' | 'mage' | 'rodeur'
+export const ROLES: Record<Role, { name: string; text: string; color: string }> = {
+  tank: { name: 'Tank', text: 'Encaisse les coups. À placer devant.', color: '#3d5f86' },
+  melee: { name: 'Combattant', text: 'Frappe au contact. À placer devant, à côté d’un tank.', color: '#b8402a' },
+  tir: { name: 'Tireur', text: 'Attaque de loin, mais fragile. À placer tout derrière.', color: '#5d7322' },
+  mage: { name: 'Mage', text: 'Compte sur son pouvoir. À placer derrière les tanks.', color: '#8a3f82' },
+  rodeur: { name: 'Assassin', text: 'Frappe fort et vite, mais tient peu. Avec 2 Rôdeurs, bondit derrière l’ennemi.', color: '#33444c' },
+}
+
 export interface Creature {
   id: string
+  role: Role
   /** Un nom par mue. */
   names: [string, string, string]
   cost: Cost
@@ -39,7 +49,6 @@ export const TRAITS: Record<TraitId, Trait> = {
   rodeur: { id: 'rodeur', name: 'Rôdeur', steps: [2, 3], color: '#3d4a52', text: 'Les Rôdeurs bondissent derrière l’ennemi et font des coups critiques.', effects: ['25 % de critique', '50 % de critique'] },
 }
 
-type Role = 'tank' | 'melee' | 'tir' | 'mage' | 'rodeur'
 const BASE: Record<Role, Pick<Creature, 'hp' | 'ad' | 'as' | 'armor' | 'mr' | 'range'>> = {
   tank: { hp: 700, ad: 48, as: 0.6, armor: 40, mr: 40, range: 1 },
   melee: { hp: 600, ad: 55, as: 0.75, armor: 30, mr: 30, range: 1 },
@@ -55,7 +64,7 @@ function c(
   colors: [string, string, string], mana: [number, number], name: string, kind: AbilityKind, power: number,
 ): Creature {
   const b = BASE[role]
-  return { id, names, cost, traits, body, colors, mana, ability: { name, kind, power }, ...b, hp: Math.round(b.hp * COST_HP[cost]), ad: Math.round(b.ad * COST_AD[cost]) }
+  return { id, role, names, cost, traits, body, colors, mana, ability: { name, kind, power }, ...b, hp: Math.round(b.hp * COST_HP[cost]), ad: Math.round(b.ad * COST_AD[cost]) }
 }
 
 export const CREATURES: Creature[] = [

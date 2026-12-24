@@ -2,8 +2,10 @@
 import { computed, customRef, onMounted, onUnmounted, ref } from 'vue'
 import Board from './components/Board.vue'
 import Creature from './components/Creature.vue'
+import Sheet from './components/Sheet.vue'
+import { Combat, type Fighter } from './engine/combat'
 import { useGame } from './useGame'
-import { BENCH, BY_ID, COST_COLORS, MAX_LEVEL, ODDS, TRAITS, XP_NEEDED, type AbilityKind, type Star, type TraitId } from './engine/data'
+import { BENCH, BY_ID, COST_COLORS, MAX_LEVEL, ODDS, ROLES, TRAITS, XP_NEEDED, type Star, type TraitId } from './engine/data'
 import { interest, sellPrice, streakGold, type Unit } from './engine/game'
 
 const { game, me, phase, combat, frame, match, speed, pops, shots, report, traits, act, fight, skip, next, restart, resumed } = useGame()
@@ -19,16 +21,27 @@ const unit = computed(() => p.value.units.find(u => u.uid === sel.value))
 const rank = computed(() => [...game.value.players].sort((a, b) => b.hp - a.hp || a.place - b.place))
 const foe = computed(() => match.value && phase.value !== 'prep' ? game.value.players[match.value.b] : null)
 const owned = (id: string | null) => id ? p.value.units.filter(u => u.id === id && u.star === 1).length : 0
-const KIND: Record<AbilityKind, (v: number) => string> = {
-  frappe: v => `Inflige ${v} dégâts magiques à sa cible.`, vague: v => `Inflige ${v} dégâts magiques à la cible et à ses voisins.`,
-  soin: v => `Rend ${v} PV à l’allié le plus blessé.`, bouclier: v => `Gagne un bouclier de ${v}.`,
-  etourdit: v => `Inflige ${v} dégâts magiques et étourdit la cible.`, salve: v => `Inflige ${v} dégâts magiques aux 3 ennemis les plus proches.`,
-  frenesie: v => `Attaque ${v} % plus vite pendant 4 s.`,
-}
-const power = (id: string, s: Star) => {
-  const a = BY_ID[id].ability, ap = [1, 1.5, 2.4][s - 1]
-  return KIND[a.kind](Math.round(a.kind === 'frenesie' ? a.power * (1 + (ap - 1) * .5) : a.power * ap))
-}
+
+// ---- Fiche : unité choisie, carte de boutique, ou créature suivie en combat ----
+const infos = ref(false)
+const peek = ref<number | null>(null)
+const watched = ref<number | null>(null)
+const closeSheet = () => { sel.value = null; peek.value = null; watched.value = null }
+const alone = (id: string, star: Star): Fighter => new Combat([{ id, star, cell: 0 }], [], 1).units[0]
+/** « now » compte les synergies actives, « base » non : la fiche affiche l’écart. */
+const sheet = computed(() => {
+  const u = unit.value
+  if (u) {
+    const base = alone(u.id, u.star), k = board.value.findIndex(o => o.uid === u.uid)
+    return { base, now: k < 0 ? base : new Combat(game.value.placed(p.value), [], 1).units[k] }
+  }
+  const id = peek.value === null ? null : p.value.shop[peek.value]
+  if (!id) return null
+  const f = alone(id, 1)
+  return { base: f, now: f }
+})
+const fighter = computed(() => watched.value === null ? null : combat.value?.units[watched.value] ?? null)
+function buyPeek() { const k = peek.value!; infos.value = false; peek.value = null; buy(k) }
 
 // ---- Toucher pour choisir puis placer, ou glisser-déposer ----
 const drag = ref<{ uid: number; x: number; y: number; on: boolean } | null>(null)
@@ -60,10 +73,14 @@ function up(e: PointerEvent) {
   const d = drag.value; drag.value = null
   const el = document.elementFromPoint(e.clientX, e.clientY)
   if (d?.on) { const u = p.value.units.find(x => x.uid === d.uid); if (u) dropOn(u, el); sel.value = null; return }
-  if (phase.value !== 'prep') return
+  if (phase.value !== 'prep') {
+    const fk = el?.closest('[data-fk]')?.getAttribute('data-fk')
+    if (fk) watched.value = watched.value === +fk ? null : +fk
+    return
+  }
   const hit = d?.uid ?? null, cur = unit.value
   if (cur && hit !== cur.uid && el?.closest('[data-cell],[data-bench],[data-uid]')) { dropOn(cur, el); sel.value = null }
-  else if (hit !== null) sel.value = sel.value === hit ? null : hit
+  else if (hit !== null) { peek.value = null; sel.value = sel.value === hit ? null : hit }
 }
 const cancel = () => { drag.value = null }
 const dragged = computed(() => drag.value?.on ? p.value.units.find(u => u.uid === drag.value!.uid) : undefined)
@@ -74,12 +91,13 @@ const toast = ref(''); let tt = 0
 function say(s: string) { toast.value = s; clearTimeout(tt); tt = window.setTimeout(() => { toast.value = '' }, 2200) }
 function buy(k: number) {
   const id = p.value.shop[k]; if (!id) return
+  if (infos.value) { sel.value = null; peek.value = k; return }
   if (!game.value.canBuy(p.value, k)) return say(p.value.gold < BY_ID[id].cost ? 'Pas assez de perles.' : 'Banc plein : vends ou place une créature.')
   act(() => { const u = game.value.buy(p.value, k); if (u && u.star > 1) say(`Mue ! Voici ${BY_ID[u.id].names[u.star - 1]}.`) })
 }
 function sellSel() { const u = unit.value; if (u) act(() => game.value.sell(p.value, u)); sel.value = null }
-function go() { sel.value = null; fight() }
-function again() { sel.value = null; trait.value = null; restart() }
+function go() { closeSheet(); infos.value = false; fight() }
+function again() { closeSheet(); trait.value = null; restart() }
 const place = (n: number) => n === 1 ? '1re' : `${n}e`
 </script>
 
@@ -98,37 +116,37 @@ const place = (n: number) => n === 1 ? '1re' : `${n}e`
 
     <div class="cols">
       <section class="left">
-        <Board :units="board" :combat="combat" :frame="frame" :pops="pops" :shots="shots" :speed="speed" :selected="sel" :drag="dragged?.uid ?? null" :planning="phase === 'prep'" />
+        <Board :units="board" :combat="combat" :frame="frame" :pops="pops" :shots="shots" :speed="speed" :selected="sel" :drag="dragged?.uid ?? null" :planning="phase === 'prep'" :watched="watched" />
         <div class="bench"><div v-for="(u, b) in bench" :key="b" class="slot" :data-bench="b" :class="{ sel: u && u.uid === sel }">
           <div v-if="u" class="bu" :data-uid="u.uid" :style="{ '--c': COST_COLORS[BY_ID[u.id].cost], opacity: dragged === u ? .3 : 1 }"><Creature :id="u.id" :star="u.star" /><span class="st"><b v-for="s in u.star" :key="s" /></span></div>
         </div></div>
       </section>
 
       <section class="right">
-        <div v-if="!unit || phase !== 'prep'" class="traits">
+        <div class="traits">
           <button v-for="t in traits" :key="t.id" :class="{ on: t.lvl }" :style="{ '--c': t.color }" @click="trait = trait === t.id ? null : t.id">{{ t.name }} <b>{{ t.n }}/{{ t.steps.find(s => s > t.n) ?? t.steps[t.steps.length - 1] }}</b></button>
           <p v-if="!traits.length">Place des créatures pour former des synergies.</p>
         </div>
         <div v-if="trait" class="info"><p><b>{{ TRAITS[trait].name }}.</b> {{ TRAITS[trait].text }}</p><p>{{ TRAITS[trait].steps.map((s, i) => `${s} : ${TRAITS[trait!].effects[i]}`).join(' · ') }}</p></div>
 
-        <div v-if="unit && phase === 'prep'" class="info unit">
-          <div class="pic"><Creature :id="unit.id" :star="unit.star" /></div>
-          <div><p><b>{{ BY_ID[unit.id].names[unit.star - 1] }}</b> · {{ BY_ID[unit.id].traits.map(t => TRAITS[t].name).join(', ') }}</p>
-            <p><b>{{ BY_ID[unit.id].ability.name }}.</b> {{ power(unit.id, unit.star) }}</p>
-            <p v-if="unit.star < 3">Prochaine mue : {{ BY_ID[unit.id].names[unit.star as 1 | 2] }}</p></div>
-          <button class="btn sell" @click="sellSel">Vendre<br />{{ sellPrice(unit) }} perles</button>
-        </div>
+        <Sheet v-if="phase === 'prep' && sheet && !dragged" :fighter="sheet.now" :base="sheet.base" @close="closeSheet">
+          <button v-if="unit" class="btn" @click="sellSel">Vendre<small>{{ sellPrice(unit) }} {{ sellPrice(unit) > 1 ? 'perles' : 'perle' }}</small></button>
+          <button v-else class="btn go" :disabled="!game.canBuy(p, peek!)" @click="buyPeek">Acheter<small>{{ BY_ID[sheet.now.id].cost }} {{ BY_ID[sheet.now.id].cost > 1 ? 'perles' : 'perle' }}</small></button>
+        </Sheet>
+        <Sheet v-if="phase !== 'prep' && fighter" :key="fighter.key" :fighter="fighter" :frame="frame" live @close="watched = null" />
 
-        <div v-if="phase === 'prep'" class="shop">
+        <div v-if="phase === 'prep' && (!sheet || dragged)" class="shop">
           <div class="bar">
             <span class="gold"><b>{{ p.gold }}</b> perles</span>
             <span class="more">+{{ interest(p.gold) }} intérêts<template v-if="streakGold(p.streak)">, +{{ streakGold(p.streak) }} série</template></span>
+            <button class="lock" :aria-pressed="infos" @click="infos = !infos">Infos</button>
             <button class="lock" :aria-pressed="p.locked" @click="act(() => p.locked = !p.locked)">{{ p.locked ? 'Gardée' : 'Garder' }}</button>
           </div>
+          <p v-if="infos && !dragged" class="hint">Touche une créature pour voir sa fiche, sans l’acheter.</p>
           <div v-if="dragged" class="sellzone" data-sell>Lâche ici pour vendre {{ sellPrice(dragged) }} perles</div>
           <div v-else class="cards">
             <button v-for="(id, k) in p.shop" :key="k" class="card" :class="{ empty: !id, poor: id && p.gold < BY_ID[id].cost, dup: owned(id) }" :disabled="!id" :style="id ? { '--c': COST_COLORS[BY_ID[id].cost] } : {}" @click="buy(k)">
-              <template v-if="id"><span class="cost">{{ BY_ID[id].cost }}</span><span v-if="owned(id)" class="own">{{ owned(id) }}/3</span><div class="pic"><Creature :id="id" :star="1" /></div><b>{{ BY_ID[id].names[0] }}</b><small v-for="t in BY_ID[id].traits" :key="t">{{ TRAITS[t].name }}</small></template>
+              <template v-if="id"><span class="cost">{{ BY_ID[id].cost }}</span><span v-if="owned(id)" class="own">{{ owned(id) }}/3</span><div class="pic"><Creature :id="id" :star="1" /></div><b>{{ BY_ID[id].names[0] }}</b><em :style="{ color: ROLES[BY_ID[id].role].color }">{{ ROLES[BY_ID[id].role].name }}</em><small v-for="t in BY_ID[id].traits" :key="t">{{ TRAITS[t].name }}</small></template>
             </button>
           </div>
           <div class="acts">
@@ -139,7 +157,8 @@ const place = (n: number) => n === 1 ? '1re' : `${n}e`
           <p class="odds">Chances au niveau {{ p.level }} : <span v-for="(o, i) in ODDS[p.level]" :key="i"><i :style="{ background: COST_COLORS[i + 1] }" />{{ o }} %</span></p>
         </div>
 
-        <div v-else-if="phase === 'combat'" class="panel">
+        <div v-if="phase === 'combat'" class="panel">
+          <p v-if="!fighter" class="hint">Touche une créature, alliée ou ennemie, pour suivre ses stats.</p>
           <div class="acts"><button v-for="s in [1, 2, 4]" :key="s" class="btn" :class="{ go: speed === s }" @click="speed = s">×{{ s }}</button><button class="btn" @click="skip">Passer</button></div>
         </div>
 
@@ -147,7 +166,7 @@ const place = (n: number) => n === 1 ? '1re' : `${n}e`
           <h2>{{ report.result === 'win' ? `Victoire contre ${report.foe}` : report.result === 'loss' ? `Défaite contre ${report.foe}` : 'Égalité' }}</h2>
           <p v-if="report.lost">Tu perds {{ report.lost }} PV.</p>
           <p>Perles : +{{ report.income.base }} de base<template v-if="report.result === 'win'">, +1 victoire</template><template v-if="report.income.interest">, +{{ report.income.interest }} intérêts</template><template v-if="report.income.streak">, +{{ report.income.streak }} série</template></p>
-          <button class="btn go" @click="next">Manche suivante</button>
+          <button class="btn go" @click="watched = null; next()">Manche suivante</button>
         </div>
 
         <div v-else-if="phase === 'fin'" class="panel">
@@ -164,7 +183,7 @@ const place = (n: number) => n === 1 ? '1re' : `${n}e`
     <div v-if="help" class="veil" @click.self="help = false"><div class="modal" role="dialog" aria-label="Règles">
       <h2>Estran</h2>
       <p>La mer s’est retirée. Sept rivaux, un seul rocher : reste le dernier en vie.</p>
-      <ul><li><b>Achète</b> des créatures, puis touche-les et touche une case pour les placer. Tu peux aussi les glisser.</li><li><b>Trois identiques</b> fusionnent : c’est la mue. Neuf copies donnent la forme finale.</li><li><b>Combine les familles</b> pour activer les synergies.</li><li><b>Épargne</b> : chaque dizaine de perles en rapporte une par manche, jusqu’à 5.</li><li><b>Monte de niveau</b> pour placer plus de créatures et en voir de plus rares.</li></ul>
+      <ul><li><b>Achète</b> des créatures, puis touche-les et touche une case pour les placer. Tu peux aussi les glisser.</li><li><b>Trois identiques</b> fusionnent : c’est la mue. Neuf copies donnent la forme finale.</li><li><b>Touche une créature</b> pour voir son rôle, ses stats et son pouvoir, même pendant un combat.</li><li><b>Combine les familles</b> pour activer les synergies.</li><li><b>Épargne</b> : chaque dizaine de perles en rapporte une par manche, jusqu’à 5.</li><li><b>Monte de niveau</b> pour placer plus de créatures et en voir de plus rares.</li></ul>
       <button class="btn go" @click="help = false">Jouer</button>
       <button v-if="game.round > 1" class="link" @click="again(); help = false">Abandonner et recommencer</button>
     </div></div>
@@ -190,17 +209,16 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .traits { display: flex; overflow-x: auto; scrollbar-width: none; gap: 5px; margin-bottom: 8px; font-size: 13px; min-height: 30px; align-items: center }
 .traits button { flex: none; height: 30px; padding: 0 9px; border-radius: 6px; background: #0c3039; color: #b9d0cd } .traits .on { background: var(--sand); color: var(--ink); box-shadow: inset 5px 0 0 var(--c); padding-left: 13px }
 .info { background: var(--sand); color: var(--ink); border-radius: 8px; padding: 9px 11px; font-size: 13px; margin-bottom: 8px }
-.unit { display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: center } .sell { background: var(--ink) !important; color: #fff; font-size: 13px !important; padding: 6px 10px }
 .shop, .panel { background: var(--sand); color: var(--ink); border-radius: 12px; padding: 10px }
 .panel { display: grid; gap: 8px } .panel h2 { font-size: 20px }
 .bar { display: flex; align-items: center; gap: 10px; margin-bottom: 8px } .gold b { font-size: 21px } .more { font-size: 13px; color: var(--mut); flex: 1 }
 .lock { font-size: 13px; height: 34px; padding: 0 12px; border-radius: 6px; background: var(--sand2) } .lock[aria-pressed=true] { background: var(--ink); color: #fff }
-.cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; height: 126px }
+.cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; height: 146px }
 .card { position: relative; background: var(--card); border-radius: 8px; border-top: 5px solid var(--c); padding: 3px 1px 5px; display: flex; flex-direction: column; align-items: center; overflow: hidden }
-.card .pic { width: 52px; height: 52px; margin: 2px 0 } .card b { font-size: 12px; font-stretch: 85%; white-space: nowrap } .card small { font-size: 11px; color: var(--mut); line-height: 1.25 }
+.card .pic { width: 52px; height: 52px; margin: 2px 0 } .card b { font-size: 12px; font-stretch: 85%; white-space: nowrap } .card em { font-style: normal; font-size: 11px; font-weight: 700 } .hint { font-size: 13px; color: var(--mut); margin-bottom: 6px } .card small { font-size: 11px; color: var(--mut); line-height: 1.25 }
 .card.empty { background: var(--sand2); border-color: transparent; opacity: .6 } .card.poor .pic, .card.poor b { opacity: .45 } .card.dup { box-shadow: 0 0 0 2px var(--gold) }
 .cost { position: absolute; left: 4px; top: 1px; font-weight: 700; font-size: 13px } .own { position: absolute; right: 3px; top: 1px; font-size: 11px; font-weight: 700; color: #8a5a00 }
-.sellzone { height: 126px; border: 2px dashed var(--coral); border-radius: 8px; display: grid; place-items: center; font-weight: 650; color: #a5341c }
+.sellzone { height: 146px; border: 2px dashed var(--coral); border-radius: 8px; display: grid; place-items: center; font-weight: 650; color: #a5341c }
 .acts { display: flex; gap: 6px } .cards + .acts, .sellzone + .acts { margin-top: 8px } .acts .btn { flex: 1 }
 .btn { min-height: 46px; border-radius: 8px; background: var(--sand2); font-weight: 650; font-size: 15px; line-height: 1.15; padding: 4px 8px } .btn small { display: block; font-weight: 450; font-size: 11px }
 .btn:disabled { opacity: .5 } .btn.go { background: var(--coral); color: #fff }
