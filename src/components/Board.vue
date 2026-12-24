@@ -6,7 +6,7 @@ import { ROWS, globalCell, type Combat } from '../engine/combat'
 import type { Unit } from '../engine/game'
 import type { Pop, Shot } from '../useGame'
 
-const props = defineProps<{ units: Unit[]; combat: Combat | null; frame: number; pops: Pop[]; shots: Shot[]; speed: number; selected: number | null; drag: number | null; planning: boolean }>()
+const props = defineProps<{ units: Unit[]; combat: Combat | null; frame: number; pops: Pop[]; shots: Shot[]; speed: number; selected: number | null; drag: number | null; planning: boolean; watched: number | null }>()
 // Géométrie : hexagones pointe en haut, 7 colonnes et demie de large.
 const W = 100 / (COLS + .5), H = W * 1.1547, RATIO = H * .75 * (ROWS - 1) + H
 const xy = (p: number) => { const r = Math.floor(p / COLS), q = p % COLS; return { x: W * (q + .5 + (r & 1) * .5), y: H * (.5 + r * .75) } }
@@ -16,15 +16,15 @@ const cells = Array.from({ length: ROWS * COLS }, (_, p) => {
 })
 const at = (p: number) => { const { x, y } = xy(p); return { left: x + '%', top: y / RATIO * 100 + '%' } }
 const list = computed(() => props.frame >= 0 && props.combat
-  ? props.combat.units.map(u => ({ k: 'f' + u.key, uid: -1, id: u.id, star: u.star, pos: u.pos, foe: u.side === 1, dead: u.dead, hp: u.hp / u.maxHp, sh: Math.min(1, u.shield / u.maxHp), mana: u.mana / u.maxMana, stun: u.stun > 0, hot: u.frenzyT > 0, beat: u.attacks % 2 }))
-  : props.units.map(u => ({ k: 'u' + u.uid, uid: u.uid, id: u.id, star: u.star, pos: globalCell(u.cell!, 0), foe: false, dead: false, hp: 1, sh: 0, mana: -1, stun: false, hot: false, beat: -1 })))
+  ? props.combat.units.map(u => ({ k: 'f' + u.key, uid: -1, fk: u.key, id: u.id, star: u.star, pos: u.pos, foe: u.side === 1, dead: u.dead, hp: u.hp / u.maxHp, sh: Math.min(1, u.shield / u.maxHp), mana: u.mana / u.maxMana, stun: u.stun > 0, hot: u.frenzyT > 0, beat: u.attacks % 2 }))
+  : props.units.map(u => ({ k: 'u' + u.uid, uid: u.uid, fk: -1, id: u.id, star: u.star, pos: globalCell(u.cell!, 0), foe: false, dead: false, hp: 1, sh: 0, mana: -1, stun: false, hot: false, beat: -1 })))
 </script>
 <template>
   <div class="board" :style="{ aspectRatio: `100 / ${RATIO}`, '--w': W + '%', '--sp': speed }">
     <svg class="grid" :viewBox="`0 0 100 ${RATIO}`">
       <polygon v-for="c in cells" :key="c.p" :points="c.pts" :class="{ mine: c.mine, open: planning && c.mine && (selected !== null || drag !== null) }" :data-cell="c.mine ? c.p - 28 : undefined" />
     </svg>
-    <div v-for="u in list" :key="u.k" class="u" :class="{ foe: u.foe, dead: u.dead, sel: u.uid === selected, ghost: u.uid === drag, stun: u.stun, hot: u.hot }" :style="{ ...at(u.pos), '--c': COST_COLORS[BY_ID[u.id].cost] }" :data-uid="u.uid >= 0 ? u.uid : undefined">
+    <div v-for="u in list" :key="u.k" class="u" :class="{ foe: u.foe, dead: u.dead, sel: u.uid >= 0 ? u.uid === selected : u.fk === watched, ghost: u.uid === drag, stun: u.stun, hot: u.hot }" :style="{ ...at(u.pos), '--c': COST_COLORS[BY_ID[u.id].cost] }" :data-uid="u.uid >= 0 ? u.uid : undefined" :data-fk="u.fk >= 0 ? u.fk : undefined">
       <div class="body" :class="u.beat >= 0 && (u.beat ? 'b1' : 'b0')"><Creature :id="u.id" :star="u.star" :flip="u.foe" /></div>
       <div class="bars" v-if="u.mana >= 0"><i class="hp" :style="{ width: u.hp * 100 + '%' }" /><i class="sh" :style="{ width: u.sh * 100 + '%' }" /><i class="mp" :style="{ width: u.mana * 100 + '%' }" /></div>
       <div class="stars" :aria-label="`mue ${u.star}`"><b v-for="s in u.star" :key="s" /></div>
@@ -43,7 +43,7 @@ polygon { fill: #1b5561; stroke: #2a6c78; stroke-width: .35 }
 polygon.mine { fill: #e5d8bd; stroke: #c9b88f }
 polygon.open { fill: #f6e9b8; stroke: #d99a1c }
 .u { position: absolute; width: calc(var(--w) * 1.02); aspect-ratio: 1; transform: translate(-50%, -56%); transition: left calc(.38s / var(--sp)) linear, top calc(.38s / var(--sp)) linear, opacity .35s; touch-action: none }
-.u[data-uid] { cursor: grab }
+.u[data-uid] { cursor: grab } .u[data-fk] { cursor: pointer }
 .u::before { content: ''; position: absolute; left: 14%; right: 14%; bottom: 2%; height: 24%; border-radius: 50%; background: var(--c); opacity: .75 }
 .body { position: relative; width: 100%; height: 100% }
 .b0 { animation: bop0 calc(.25s / var(--sp)) } .b1 { animation: bop1 calc(.25s / var(--sp)) }
