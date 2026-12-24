@@ -7,6 +7,9 @@ export interface Pack {
 }
 const three = (v: unknown): v is [string, string, string] => Array.isArray(v) && v.length === 3 && v.every(x => typeof x === 'string' && x)
 
+/** Une image vide garde le dessin d'origine pour cette forme. */
+const threeImages = (v: unknown): v is [string, string, string] => Array.isArray(v) && v.length === 3 && v.every(x => typeof x === 'string')
+
 /** Applique le pack et renvoie la liste des entrées ignorées, avec la raison. */
 export function applyPack(pack: Pack): string[] {
   const bad: string[] = []
@@ -21,13 +24,20 @@ export function applyPack(pack: Pack): string[] {
     const cur: Creature | undefined = CREATURES.find(x => x.id === id)
     if (!cur) { bad.push(`Créature inconnue : ${id}`); continue }
     if (c.names) three(c.names) ? cur.names = c.names : bad.push(`${id} : il faut 3 noms`)
-    if (c.images) three(c.images) ? cur.images = c.images.map(s => /^(https?:|data:|\/)/.test(s) ? s : `/pack/${s}`) as [string, string, string] : bad.push(`${id} : il faut 3 images`)
+    if (c.images) threeImages(c.images) ? cur.images = c.images.map(s => !s || /^(https?:|data:|\/)/.test(s) ? s : `/pack/${s}`) as [string, string, string] : bad.push(`${id} : il faut 3 images`)
     if (c.traits) c.traits.length && c.traits.every(t => t in TRAITS) ? cur.traits = [...new Set(c.traits)] as TraitId[] : bad.push(`${id} : synergie inconnue dans [${c.traits.join(', ')}]`)
   }
   return bad
 }
 
+/** Pack en cours d'essai, posé par l'éditeur dans ce navigateur seulement. */
+export const TRIAL_KEY = 'estran-pack-essai'
+
 export async function loadPack() {
+  try {
+    const trial = localStorage.getItem(TRIAL_KEY)
+    if (trial) { for (const m of applyPack(JSON.parse(trial))) console.warn(`[pack] ${m}`); return }
+  } catch { /* essai illisible ou stockage bloqué : on charge le pack du dépôt */ }
   try {
     const r = await fetch('/pack/pack.json')
     // Sans pack, le serveur de développement renvoie la page HTML.

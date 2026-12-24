@@ -33,7 +33,13 @@ Importer le dépôt dans Vercel : le préréglage Vite est détecté, aucun rég
 npm run pack:modele   # crée public/pack/pack.json avec tout le contenu actuel
 ```
 
-Modifie ensuite `pack.json` et dépose tes images à côté, dans `public/pack/` :
+### Avec l'éditeur
+
+Dépose tes images dans `public/pack/`, puis ouvre `/editeur.html` (en local ou sur le site déployé). Tu choisis images, noms et synergies à l'écran, tu essaies le résultat dans le jeu, puis tu copies le contenu dans `public/pack/pack.json`. Le brouillon reste dans ton navigateur.
+
+### À la main
+
+Modifie `pack.json` et dépose tes images à côté, dans `public/pack/` :
 
 ```json
 {
