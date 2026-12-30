@@ -5,7 +5,7 @@ import Creature from './components/Creature.vue'
 import Sheet from './components/Sheet.vue'
 import { Combat, type Fighter } from './engine/combat'
 import { useGame } from './useGame'
-import { BENCH, BY_ID, COST_COLORS, MAX_LEVEL, ODDS, ROLES, TRAITS, XP_NEEDED, type Star, type TraitId } from './engine/data'
+import { BENCH, BY_ID, COST_COLORS, effectsOf, MAX_LEVEL, ODDS, ROLES, TRAITS, XP_NEEDED, type Star, type TraitId } from './engine/data'
 import { interest, sellPrice, streakGold, type Unit } from './engine/game'
 
 const { game, me, phase, combat, frame, match, speed, pops, shots, report, traits, act, fight, skip, next, restart, resumed } = useGame()
@@ -127,7 +127,7 @@ const place = (n: number) => n === 1 ? '1re' : `${n}e`
           <button v-for="t in traits" :key="t.id" :class="{ on: t.lvl }" :style="{ '--c': t.color }" @click="trait = trait === t.id ? null : t.id">{{ t.name }} <b>{{ t.n }}/{{ t.steps.find(s => s > t.n) ?? t.steps[t.steps.length - 1] }}</b></button>
           <p v-if="!traits.length">Place des créatures pour former des synergies.</p>
         </div>
-        <div v-if="trait" class="info"><p><b>{{ TRAITS[trait].name }}.</b> {{ TRAITS[trait].text }}</p><p>{{ TRAITS[trait].steps.map((s, i) => `${s} : ${TRAITS[trait!].effects[i]}`).join(' · ') }}</p></div>
+        <div v-if="trait" class="info"><p><b>{{ TRAITS[trait].name }}.</b> {{ TRAITS[trait].text }}</p><p>{{ TRAITS[trait].steps.map((s, i) => `${s} : ${effectsOf(trait!)[i]}`).join(' · ') }}</p></div>
 
         <Sheet v-if="phase === 'prep' && sheet && !dragged" :fighter="sheet.now" :base="sheet.base" @close="closeSheet">
           <button v-if="unit" class="btn" @click="sellSel">Vendre<small>{{ sellPrice(unit) }} {{ sellPrice(unit) > 1 ? 'perles' : 'perle' }}</small></button>

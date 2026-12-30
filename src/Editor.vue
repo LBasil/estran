@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import files from 'virtual:pack-images'
-import { COST_COLORS, CREATURES, ROLES, TRAITS, type Star, type TraitId } from './engine/data'
+import { COST_COLORS, CREATURES, effectsOf, fitTiers, ROLES, TRAITS, type Star, type TraitId } from './engine/data'
 import { TRIAL_KEY, type Pack } from './engine/pack'
 import { creatureSvg } from './art/creature'
 
@@ -62,13 +62,13 @@ const trial = ref(!!get(TRIAL_KEY))
 watch(json, v => { if (!ready.value) return; put(KEY, v); if (trial.value) put(TRIAL_KEY, v) })
 
 const count = computed(() => Object.fromEntries(ALL.map(t => [t, CREATURES.filter(c => draft.creatures[c.id].traits.includes(t)).length])))
+const tiers = computed(() => Object.fromEntries(ALL.map(t => [t, fitTiers(t, count.value[t])])))
 const missing = computed(() => new Set(CREATURES.flatMap(c => draft.creatures[c.id].images).filter(f => f && !files.includes(f) && !/^(https?:|data:|\/)/.test(f))))
 const issues = computed(() => {
   const out: string[] = []
   for (const t of ALL) {
-    const n = count.value[t], s = TRAITS[t].steps, name = draft.traits[t].name
-    if (n < s[0]) out.push(`${name} ne s’activera jamais : ${n} créature${n > 1 ? 's' : ''}, il en faut ${s[0]}.`)
-    else if (n < s[s.length - 1]) out.push(`${name} : le palier ${s.filter(x => x > n)[0]} est hors d’atteinte avec ${n} créatures.`)
+    const n = count.value[t], name = draft.traits[t].name
+    if (n < tiers.value[t].steps[0]) out.push(`${name} ne s’activera jamais : ${n} créature${n > 1 ? 's' : ''}, il en faut ${tiers.value[t].steps[0]}.`)
   }
   for (const c of CREATURES) {
     const d = draft.creatures[c.id], k = d.images.filter(Boolean).length
@@ -129,14 +129,14 @@ async function reset() {
     <textarea v-if="showJson" class="json" readonly :value="json" aria-label="Contenu de pack.json" @focus="($event.target as HTMLTextAreaElement).select()" />
 
     <h2>Synergies</h2>
-    <p class="sub">L’effet et les paliers restent ceux du jeu. Tu changes le nom, la couleur et la description.</p>
+    <p class="sub">L’effet reste celui du jeu, et les paliers s’adaptent au nombre de membres. Tu changes le nom, la couleur et la description.</p>
     <div class="traits">
       <div v-for="t in ALL" :key="t" class="trait">
         <input type="color" v-model="draft.traits[t].color" :aria-label="`Couleur de ${TRAITS[t].name}`" />
         <input v-model="draft.traits[t].name" maxlength="14" :aria-label="`Nom de ${TRAITS[t].name}`" />
         <span class="n">{{ count[t] }}</span>
         <input class="wide" v-model="draft.traits[t].text" :aria-label="`Description de ${TRAITS[t].name}`" />
-        <small>Origine : {{ TRAITS[t].name }} · {{ TRAITS[t].steps.map((s, i) => `${s} : ${TRAITS[t].effects[i]}`).join(' · ') }}</small>
+        <small>Origine : {{ TRAITS[t].name }} · {{ tiers[t].steps.map((s, i) => `${s} : ${effectsOf(t, tiers[t])[i]}`).join(' · ') }}</small>
       </div>
     </div>
 

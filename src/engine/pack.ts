@@ -1,5 +1,5 @@
 // Pack de contenu facultatif : public/pack/pack.json remplace noms, synergies et images, sans toucher au code.
-import { CREATURES, TRAITS, type Creature, type TraitId } from './data'
+import { CREATURES, refitTraits, TRAITS, type Creature, type TraitId } from './data'
 
 export interface Pack {
   traits?: Record<string, { name?: string; text?: string; color?: string }>
@@ -27,6 +27,7 @@ export function applyPack(pack: Pack): string[] {
     if (c.images) threeImages(c.images) ? cur.images = c.images.map(s => !s || /^(https?:|data:|\/)/.test(s) ? s : `/pack/${s}`) as [string, string, string] : bad.push(`${id} : il faut 3 images`)
     if (c.traits) c.traits.length && c.traits.every(t => t in TRAITS) ? cur.traits = [...new Set(c.traits)] as TraitId[] : bad.push(`${id} : synergie inconnue dans [${c.traits.join(', ')}]`)
   }
+  refitTraits()
   return bad
 }
 
