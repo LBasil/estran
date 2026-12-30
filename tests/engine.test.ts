@@ -77,3 +77,12 @@ describe('fiche', () => {
     }
   })
 })
+describe('troisième forme', () => {
+  it('demande 9 copies à 1 perle et 6 au-delà', () => {
+    for (const [id, n] of [['pincou', 9], ['encrelet', 6], ['baleor', 6]] as const) {
+      const g = new Game(3), p = g.players[0]; g.sell(p, p.units[0])
+      for (let k = 0; k < n; k++) give(g, id)
+      expect(p.units).toHaveLength(1); expect(p.units[0].star).toBe(3); expect(copies(p.units[0])).toBe(n)
+    }
+  })
+})
