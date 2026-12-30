@@ -10,7 +10,7 @@ if (process.argv[3] === 'pack') console.log('pack :', applyPack(JSON.parse(readF
 const style: Record<string, number[]> = {}, use: Record<string, [number, number]> = {}, tr: Record<string, [number, number]> = {}
 let rounds = 0, time = 0, fights = 0, draws = 0, side = 0, lvl = 0
 for (let s = 0; s < N; s++) {
-  const g = new Game(s * 7919 + 1, true)
+  const g = new Game(s * 7919 + 1, true, 'coriace')
   while (!g.finished) {
     g.runAis()
     const res = g.pairings().map(m => ({ m, c: g.combat(m).run() }))

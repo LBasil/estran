@@ -1,5 +1,5 @@
 // Partie complète : économie, boutique, mues, appariements, vies.
-import { BENCH, BY_ID, CREATURES, MAX_LEVEL, mergeNeed, ODDS, POOL_SIZE, SHOP, START_HP, XP_NEEDED, type Cost, type Star } from './data'
+import { BENCH, BY_ID, CREATURES, DIFFICULTIES, MAX_LEVEL, mergeNeed, ODDS, POOL_SIZE, SHOP, START_HP, XP_NEEDED, type Cost, type Difficulty, type Star } from './data'
 import { Combat, type Placed } from './combat'
 import { Rng } from './rng'
 import { aiTurn, type Style } from './ai'
@@ -11,7 +11,7 @@ export interface Player {
 }
 export interface Income { base: number; interest: number; streak: number }
 export interface Match { a: number; b: number; ghost: boolean; seed: number }
-export interface Snapshot { v: 1; round: number; nextUid: number; rng: number; pool: Record<string, number>; players: Player[] }
+export interface Snapshot { v: 1; round: number; nextUid: number; rng: number; pool: Record<string, number>; players: Player[]; difficulty?: Difficulty }
 
 const AIS: [string, Style][] = [
   ['Maëlle', 'fidele'], ['Gaspard', 'econome'], ['Ondine', 'presse'], ['Corentin', 'chercheur'],
@@ -31,7 +31,7 @@ export class Game {
   rng: Rng
   nextUid = 1
 
-  constructor(seed: number, allAi = false) {
+  constructor(seed: number, allAi = false, public difficulty: Difficulty = 'normal') {
     this.rng = new Rng(seed)
     for (const d of CREATURES) this.pool[d.id] = POOL_SIZE[d.cost]
     const mk = (i: number, name: string, style: Style | null): Player =>
@@ -153,6 +153,7 @@ export class Game {
   resolve(results: { m: Match; c: Combat }[]): Income {
     const before = this.alive
     const set = (p: Player, r: 'win' | 'loss' | 'draw', dmg: number) => {
+      if (p.i === 0) dmg = Math.ceil(dmg * DIFFICULTIES[this.difficulty].damage)
       p.last = r; p.hp = Math.max(0, p.hp - dmg)
       if (r === 'win') { p.streak = p.streak > 0 ? p.streak + 1 : 1; p.gold++ }
       else if (r === 'loss') p.streak = p.streak < 0 ? p.streak - 1 : -1
@@ -189,9 +190,9 @@ export class Game {
     return mine
   }
 
-  save(): Snapshot { return { v: 1, round: this.round, nextUid: this.nextUid, rng: this.rng.s, pool: this.pool, players: this.players } }
+  save(): Snapshot { return { v: 1, round: this.round, nextUid: this.nextUid, rng: this.rng.s, pool: this.pool, players: this.players, difficulty: this.difficulty } }
   static load(s: Snapshot) {
-    const g = new Game(1)
+    const g = new Game(1, false, s.difficulty)
     g.round = s.round; g.nextUid = s.nextUid; g.rng.s = s.rng; g.pool = s.pool; g.players = s.players
     return g
   }

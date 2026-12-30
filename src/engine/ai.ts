@@ -1,5 +1,5 @@
 // Quatre styles d'IA. Elles jouent avec les mêmes règles et le même or que le joueur.
-import { BY_ID, MAX_LEVEL, TRAITS, type TraitId } from './data'
+import { BY_ID, DIFFICULTIES, MAX_LEVEL, TRAITS, type TraitId } from './data'
 import { traitCounts, traitLevel } from './combat'
 import { copies, copiesFor, type Game, type Player, type Unit } from './game'
 
@@ -37,6 +37,8 @@ function wants(p: Player, id: string, love: number) {
 
 export function aiTurn(g: Game, p: Player) {
   const st = p.style!
+  // Le joueur 0 n'est piloté par une IA qu'en simulation : il sert alors de repère, sans handicap.
+  const h = DIFFICULTIES[p.i === 0 ? 'coriace' : g.difficulty]
   const love = st === 'fidele' ? 1.6 : 1
   const danger = p.hp < 35
   const late = g.round > 14
@@ -46,6 +48,7 @@ export function aiTurn(g: Game, p: Player) {
     const order = p.shop.map((id, k) => ({ k, s: id ? wants(p, id, love) : -1 })).filter(x => x.s >= 4).sort((a, b) => b.s - a.s)
     for (const { k, s } of order) {
       const id = p.shop[k]; if (!id) continue
+      if (h.miss && g.rng.next() < h.miss) continue
       const pair = p.units.filter(u => u.id === id && u.star === 1).length >= 2
       if (p.gold - BY_ID[id].cost < reserve && !pair && s < 9 && p.units.length > p.level) continue
       if (g.freeBench(p) < 0 && !pair) {
@@ -59,9 +62,10 @@ export function aiTurn(g: Game, p: Player) {
   }
 
   shopping()
-  const goal = Math.min(MAX_LEVEL, 2 + Math.floor(g.round / (st === 'presse' ? 2 : st === 'chercheur' ? 3.2 : 2.5)))
+  const goal = Math.min(MAX_LEVEL, 2 - (g.round > 3 ? h.level : 0) + Math.floor(g.round / (st === 'presse' ? 2 : st === 'chercheur' ? 3.2 : 2.5)))
   while (p.level < goal && p.gold - 4 >= reserve && g.buyXp(p));
   let rolls = st === 'chercheur' ? 6 : danger ? 12 : late ? 8 : 2
+  rolls = Math.round(rolls * h.rolls)
   while (rolls-- > 0 && p.gold - 2 >= reserve + 2 && g.reroll(p)) shopping()
   if (late) while (p.level < MAX_LEVEL && p.gold >= 24 && g.buyXp(p));
   arrange(p, love)

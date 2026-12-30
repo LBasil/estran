@@ -86,3 +86,10 @@ describe('troisième forme', () => {
     }
   })
 })
+describe('difficulté', () => {
+  it('se sauvegarde, et une ancienne partie passe en normal', () => {
+    const g = new Game(4, false, 'tranquille'), s = JSON.parse(JSON.stringify(g.save()))
+    expect(Game.load(s).difficulty).toBe('tranquille')
+    delete s.difficulty; expect(Game.load(s).difficulty).toBe('normal')
+  })
+})
