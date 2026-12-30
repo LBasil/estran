@@ -1,5 +1,36 @@
 {
-  "traits": {},
+  "traits": {
+    "ecume": {
+      "name": "Nature",
+      "text": "Les membres de Nature récupèrent des PV chaque seconde.",
+      "color": "#4f9a63"
+    },
+    "roche": {
+      "name": "Acier",
+      "text": "Les membres d’Acier gagnent armure et résistance.",
+      "color": "#71808c"
+    },
+    "abysse": {
+      "name": "Ténèbres",
+      "text": "Les membres de Ténèbres se soignent d’une part des dégâts infligés.",
+      "color": "#5a4b9a"
+    },
+    "vent": {
+      "name": "Meute",
+      "text": "Toute l’équipe attaque plus vite.",
+      "color": "#3a7fc0"
+    },
+    "sel": {
+      "name": "Crocs",
+      "text": "Les attaques des Crocs rongent les PV max, en dégâts bruts.",
+      "color": "#c4472f"
+    },
+    "phare": {
+      "name": "Mystique",
+      "text": "Toute l’équipe commence avec du mana.",
+      "color": "#d99a1c"
+    }
+  },
   "creatures": {
     "pincou": {
       "names": [
