@@ -146,7 +146,8 @@ export class Game {
   combat(m: Match) { return new Combat(this.placed(this.players[m.a]), this.placed(this.players[m.b]), m.seed) }
 
   damage(c: Combat, winner: 0 | 1) {
-    return 1 + Math.floor(this.round / 2) + c.survivors(winner).reduce((s, u) => s + u.star, 0)
+    // Les premières manches coûtent peu, pour laisser le temps d'épargner.
+    return 1 + Math.max(0, Math.floor((this.round - 3) / 2)) + c.survivors(winner).reduce((s, u) => s + u.star, 0)
   }
   /** Applique les résultats, puis verse les revenus et ouvre la manche suivante. */
   resolve(results: { m: Match; c: Combat }[]): Income {

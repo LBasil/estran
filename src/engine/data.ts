@@ -57,8 +57,8 @@ const BASE: Record<Role, Pick<Creature, 'hp' | 'ad' | 'as' | 'armor' | 'mr' | 'r
   mage: { hp: 550, ad: 44, as: 0.7, armor: 24, mr: 24, range: 3 },
   rodeur: { hp: 540, ad: 58, as: 0.8, armor: 24, mr: 24, range: 1 },
 }
-const COST_HP = [0, 1, 1.12, 1.27, 1.48, 1.75]
-const COST_AD = [0, 1, 1.08, 1.18, 1.32, 1.5]
+const COST_HP = [0, 1, 1.12, 1.27, 1.48, 2]
+const COST_AD = [0, 1, 1.08, 1.18, 1.32, 1.75]
 
 function c(
   id: string, names: [string, string, string], cost: Cost, role: Role, body: Body, traits: TraitId[],
@@ -69,12 +69,12 @@ function c(
 }
 
 export const CREATURES: Creature[] = [
-  c('pincou', ['Pinçou', 'Pinçard', 'Pinçarque'], 1, 'melee', 'crabe', ['roche', 'pince'], ['#e0674a', '#b8452f', '#f6c9a8'], [0, 60], 'Double pince', 'frenesie', 95),
-  c('gelino', ['Gélino', 'Gélume', 'Gélarche'], 1, 'mage', 'meduse', ['ecume', 'songeur'], ['#7cc6cf', '#3f8f9e', '#f5f0dc'], [15, 65], 'Rosée', 'soin', 210),
-  c('piafel', ['Piafel', 'Rafalet', 'Bourrasquel'], 1, 'tir', 'oiseau', ['vent', 'cracheur'], ['#f1ece0', '#7fa796', '#e7a02e'], [0, 60], 'Piqué', 'frappe', 190),
+  c('pincou', ['Pinçou', 'Pinçard', 'Pinçarque'], 1, 'melee', 'crabe', ['roche', 'pince'], ['#e0674a', '#b8452f', '#f6c9a8'], [0, 60], 'Double pince', 'frenesie', 130),
+  c('gelino', ['Gélino', 'Gélume', 'Gélarche'], 1, 'mage', 'meduse', ['ecume', 'songeur'], ['#7cc6cf', '#3f8f9e', '#f5f0dc'], [15, 65], 'Rosée', 'soin', 245),
+  c('piafel', ['Piafel', 'Rafalet', 'Bourrasquel'], 1, 'tir', 'oiseau', ['vent', 'cracheur'], ['#f1ece0', '#7fa796', '#e7a02e'], [0, 60], 'Piqué', 'frappe', 220),
   c('bernik', ['Bernik', 'Bernaque', 'Bernagor'], 1, 'tank', 'coquille', ['roche', 'rempart'], ['#a8937a', '#6d5b49', '#e3c79b'], [30, 80], 'Ventouse', 'bouclier', 260),
-  c('picot', ['Picot', 'Picorne', 'Picoltère'], 1, 'tir', 'oursin', ['sel', 'cracheur'], ['#c77f95', '#7e3f58', '#f8dbe0'], [0, 70], 'Hérisse', 'salve', 105),
-  c('fretil', ['Frétil', 'Frétan', 'Frétaure'], 1, 'rodeur', 'poisson', ['ecume', 'rodeur'], ['#58a9c0', '#22647d', '#f3d36b'], [0, 50], 'Coup de queue', 'frappe', 200),
+  c('picot', ['Picot', 'Picorne', 'Picoltère'], 1, 'tir', 'oursin', ['sel', 'cracheur'], ['#c77f95', '#7e3f58', '#f8dbe0'], [0, 70], 'Hérisse', 'salve', 120),
+  c('fretil', ['Frétil', 'Frétan', 'Frétaure'], 1, 'rodeur', 'poisson', ['ecume', 'rodeur'], ['#58a9c0', '#22647d', '#f3d36b'], [0, 50], 'Coup de queue', 'frappe', 250),
   c('lumette', ['Lumette', 'Lumignon', 'Luminaire'], 1, 'mage', 'crevette', ['phare', 'songeur'], ['#f0b33f', '#c5721f', '#fff1b8'], [10, 60], 'Étincelle', 'frappe', 260),
   c('etoilin', ['Étoilin', 'Étoilard', 'Étoilorne'], 1, 'tank', 'etoile', ['sel', 'rempart'], ['#e79a86', '#b35a50', '#fce3d2'], [20, 80], 'Repousse', 'soin', 230),
 
@@ -96,7 +96,7 @@ export const CREATURES: Creature[] = [
   c('cormoroc', ['Cormoroc', 'Cormorage', 'Cormoloss'], 4, 'tir', 'oiseau', ['roche', 'cracheur'], ['#5d534a', '#2f2822', '#e8b04a'], [0, 65], 'Éboulis', 'salve', 215),
   c('selacier', ['Sélacier', 'Sélagemme', 'Sélacristal'], 4, 'mage', 'crabe', ['sel', 'songeur'], ['#f2d3da', '#bd6f88', '#ffffff'], [20, 80], 'Croûte de sel', 'vague', 330),
 
-  c('baleor', ['Baléor', 'Baléorage', 'Baléocéan'], 5, 'mage', 'baleine', ['ecume', 'songeur'], ['#3a7f9d', '#1b4a63', '#e9f3ec'], [30, 100], 'Grande marée', 'vague', 520),
+  c('baleor', ['Baléor', 'Baléorage', 'Baléocéan'], 5, 'mage', 'baleine', ['ecume', 'songeur'], ['#3a7f9d', '#1b4a63', '#e9f3ec'], [30, 100], 'Grande marée', 'vague', 430),
   c('vieuxphare', ['Vieux-Phare', 'Haut-Phare', 'Roi-Phare'], 5, 'tank', 'coquille', ['phare', 'roche', 'rempart'], ['#e8dcc2', '#c8452f', '#ffd95a'], [40, 100], 'Éclat tournant', 'etourdit', 420),
   c('tempestre', ['Tempestre', 'Tempestral', 'Tempestrix'], 5, 'melee', 'oiseau', ['vent', 'pince'], ['#e9f1ee', '#3b6f86', '#f4c542'], [0, 60], 'Œil du cyclone', 'frenesie', 320),
 ]
