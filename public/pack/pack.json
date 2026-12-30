@@ -21,14 +21,30 @@
       "color": "#3a7fc0"
     },
     "sel": {
-      "name": "Crocs",
-      "text": "Les attaques des Crocs rongent les PV max, en dégâts bruts.",
+      "name": "Féroce",
+      "text": "Les attaques des Féroces rongent les PV max, en dégâts bruts.",
       "color": "#c4472f"
     },
     "phare": {
       "name": "Mystique",
       "text": "Toute l’équipe commence avec du mana.",
       "color": "#d99a1c"
+    },
+    "pince": {
+      "name": "Avant-garde",
+      "text": "Les membres d’Avant-garde attaquent plus vite."
+    },
+    "cracheur": {
+      "name": "Artilleur",
+      "text": "Les Artilleurs gagnent des dégâts d’attaque."
+    },
+    "songeur": {
+      "name": "Arcane",
+      "text": "Les membres d’Arcane gagnent de la puissance de pouvoir."
+    },
+    "rodeur": {
+      "name": "Embûche",
+      "text": "Les membres d’Embûche bondissent derrière l’ennemi et font des coups critiques."
     }
   },
   "creatures": {
@@ -42,6 +58,10 @@
         "agumon.png",
         "greymon.png",
         "metalgreymon.png"
+      ],
+      "traits": [
+        "roche",
+        "pince"
       ]
     },
     "gelino": {
@@ -54,6 +74,10 @@
         "patamon.png",
         "angemon.png",
         "magnaangemon.png"
+      ],
+      "traits": [
+        "phare",
+        "songeur"
       ]
     },
     "piafel": {
@@ -66,6 +90,10 @@
         "biyomon.png",
         "birdramon.png",
         "phoenixmon.png"
+      ],
+      "traits": [
+        "vent",
+        "cracheur"
       ]
     },
     "bernik": {
@@ -78,6 +106,10 @@
         "gabumon.png",
         "garurumon.png",
         "metalgarurumon.png"
+      ],
+      "traits": [
+        "vent",
+        "rempart"
       ]
     },
     "picot": {
@@ -90,6 +122,10 @@
         "palmon.png",
         "vegiemon.png",
         "rosemon.png"
+      ],
+      "traits": [
+        "ecume",
+        "cracheur"
       ]
     },
     "fretil": {
@@ -102,6 +138,10 @@
         "tentomon.png",
         "kuwagamon.png",
         "okuwamon.png"
+      ],
+      "traits": [
+        "ecume",
+        "pince"
       ]
     },
     "lumette": {
@@ -114,6 +154,10 @@
         "guilmon.png",
         "growlmon.png",
         "wargrowlmon.png"
+      ],
+      "traits": [
+        "sel",
+        "rempart"
       ]
     },
     "etoilin": {
@@ -126,6 +170,10 @@
         "gomamon.png",
         "ikkakumon.png",
         "zudomon.png"
+      ],
+      "traits": [
+        "sel",
+        "rempart"
       ]
     },
     "encrelet": {
@@ -138,6 +186,10 @@
         "wizardmon.png",
         "",
         ""
+      ],
+      "traits": [
+        "phare",
+        "songeur"
       ]
     },
     "phocelin": {
@@ -150,6 +202,10 @@
         "numemon.png",
         "monzaemon.png",
         ""
+      ],
+      "traits": [
+        "phare",
+        "rempart"
       ]
     },
     "sternel": {
@@ -157,6 +213,10 @@
         "Kotemon",
         "Shurimon",
         "Karatenmon"
+      ],
+      "traits": [
+        "vent",
+        "rodeur"
       ]
     },
     "crevix": {
@@ -164,6 +224,10 @@
         "Elecmon",
         "Bakemon",
         "Phantomon"
+      ],
+      "traits": [
+        "abysse",
+        "rodeur"
       ]
     },
     "lanternin": {
@@ -176,6 +240,10 @@
         "toyagumon.png",
         "",
         ""
+      ],
+      "traits": [
+        "roche",
+        "cracheur"
       ]
     },
     "galathe": {
@@ -188,6 +256,10 @@
         "guardomon.png",
         "",
         "craniamon.png"
+      ],
+      "traits": [
+        "roche",
+        "rempart"
       ]
     },
     "conquor": {
@@ -195,6 +267,10 @@
         "Frigimon",
         "Mammothmon",
         "AncientMegatherium"
+      ],
+      "traits": [
+        "phare",
+        "rempart"
       ]
     },
     "oursombre": {
@@ -207,6 +283,10 @@
         "",
         "mamemon.png",
         ""
+      ],
+      "traits": [
+        "roche",
+        "rodeur"
       ]
     },
     "asterive": {
@@ -219,6 +299,10 @@
         "gaogamon.png",
         "machgaogamon.png",
         "miragegaogamon.png"
+      ],
+      "traits": [
+        "vent",
+        "rodeur"
       ]
     },
     "meduvent": {
@@ -226,6 +310,10 @@
         "Monochromon",
         "Triceramon",
         "Spinomon"
+      ],
+      "traits": [
+        "ecume",
+        "rempart"
       ]
     },
     "rocphoque": {
@@ -238,6 +326,10 @@
         "leomon.png",
         "grapleomon.png",
         "bancholeomon.png"
+      ],
+      "traits": [
+        "vent",
+        "pince"
       ]
     },
     "poulpharon": {
@@ -250,6 +342,10 @@
         "tyrannomon.png",
         "metaltyrannomon.png",
         "rusttyranomon.png"
+      ],
+      "traits": [
+        "roche",
+        "rempart"
       ]
     },
     "murenox": {
@@ -262,6 +358,10 @@
         "kabuterimon.png",
         "megakabuterimon.png",
         "herculeskabuterimon.png"
+      ],
+      "traits": [
+        "ecume",
+        "pince"
       ]
     },
     "cormoroc": {
@@ -274,6 +374,10 @@
         "",
         "togemon.png",
         ""
+      ],
+      "traits": [
+        "ecume",
+        "cracheur"
       ]
     },
     "selacier": {
@@ -286,6 +390,10 @@
         "devimon.png",
         "myotismon.png",
         "venommyotismon.png"
+      ],
+      "traits": [
+        "abysse",
+        "songeur"
       ]
     },
     "baleor": {
@@ -298,6 +406,10 @@
         "machinedramon.png",
         "",
         ""
+      ],
+      "traits": [
+        "roche",
+        "songeur"
       ]
     },
     "vieuxphare": {
@@ -310,6 +422,10 @@
         "titamon.png",
         "",
         "omegamonalterb.png"
+      ],
+      "traits": [
+        "abysse",
+        "rempart"
       ]
     },
     "tempestre": {
@@ -322,6 +438,10 @@
         "lucemon.png",
         "lucemonfm.png",
         "lucemonsm.png"
+      ],
+      "traits": [
+        "abysse",
+        "songeur"
       ]
     }
   }

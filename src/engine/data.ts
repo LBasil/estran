@@ -36,15 +36,15 @@ export interface Creature {
 export interface Trait { id: TraitId; name: string; steps: number[]; color: string; text: string; effects: string[] }
 
 export const TRAITS: Record<TraitId, Trait> = {
-  ecume: { id: 'ecume', name: 'Écume', steps: [2, 4], color: '#3f9fb5', text: 'Les Écumes récupèrent des PV chaque seconde.', effects: ['2 % par s', '5 % par s'] },
+  ecume: { id: 'ecume', name: 'Écume', steps: [2, 4], color: '#3f9fb5', text: 'Les Écumes récupèrent des PV chaque seconde.', effects: ['2,5 % par s', '5 % par s'] },
   roche: { id: 'roche', name: 'Roche', steps: [2, 4], color: '#8a7763', text: 'Les Roches gagnent armure et résistance.', effects: ['+30', '+75'] },
   abysse: { id: 'abysse', name: 'Abysse', steps: [2, 4], color: '#5a4b9a', text: 'Les Abysses se soignent d’une part des dégâts infligés.', effects: ['25 %', '60 %'] },
   vent: { id: 'vent', name: 'Vent', steps: [2, 4], color: '#6fa58c', text: 'Toute l’équipe attaque plus vite.', effects: ['+12 %', '+30 %'] },
-  sel: { id: 'sel', name: 'Sel', steps: [2, 4], color: '#c98a9b', text: 'Les attaques des Sels rongent les PV max, en dégâts bruts.', effects: ['2 %', '4 %'] },
+  sel: { id: 'sel', name: 'Sel', steps: [2, 4], color: '#c98a9b', text: 'Les attaques des Sels rongent les PV max, en dégâts bruts.', effects: ['1,2 %', '3,5 %'] },
   phare: { id: 'phare', name: 'Phare', steps: [2, 4], color: '#d99a1c', text: 'Toute l’équipe commence avec du mana.', effects: ['+20', '+50'] },
-  rempart: { id: 'rempart', name: 'Rempart', steps: [2, 4, 6], color: '#4f6d8f', text: 'Les Remparts gagnent des PV.', effects: ['+180', '+420', '+850'] },
+  rempart: { id: 'rempart', name: 'Rempart', steps: [2, 4, 6], color: '#4f6d8f', text: 'Les Remparts gagnent des PV.', effects: ['+180', '+400', '+700'] },
   pince: { id: 'pince', name: 'Pince', steps: [2, 4], color: '#d9583b', text: 'Les Pinces attaquent plus vite.', effects: ['+30 %', '+75 %'] },
-  cracheur: { id: 'cracheur', name: 'Cracheur', steps: [2, 4], color: '#7d9434', text: 'Les Cracheurs gagnent des dégâts d’attaque.', effects: ['+20 %', '+55 %'] },
+  cracheur: { id: 'cracheur', name: 'Cracheur', steps: [2, 4], color: '#7d9434', text: 'Les Cracheurs gagnent des dégâts d’attaque.', effects: ['+35 %', '+80 %'] },
   songeur: { id: 'songeur', name: 'Songeur', steps: [2, 4], color: '#a4579b', text: 'Les Songeurs gagnent de la puissance de pouvoir.', effects: ['+30 %', '+75 %'] },
   rodeur: { id: 'rodeur', name: 'Rôdeur', steps: [2, 3], color: '#3d4a52', text: 'Les Rôdeurs bondissent derrière l’ennemi et font des coups critiques.', effects: ['25 % de critique', '50 % de critique'] },
 }
