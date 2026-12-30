@@ -61,20 +61,20 @@ export class Combat {
     for (const p of team) {
       const d = BY_ID[p.id], has = (t: TraitId) => d.traits.includes(t)
       const m = Math.pow(1.8, p.star - 1)
-      const maxHp = Math.round(d.hp * m + (has('rempart') ? pick(L('rempart'), 180, 420, 850) : 0))
+      const maxHp = Math.round(d.hp * m + (has('rempart') ? pick(L('rempart'), 180, 400, 700) : 0))
       const res = has('roche') ? pick(L('roche'), 30, 75) : 0
       this.units.push({
         key: this.units.length, side, id: p.id, star: p.star, pos: globalCell(p.cell, side),
         hp: maxHp, maxHp, shield: 0,
-        ad: d.ad * Math.pow(1.55, p.star - 1) * (1 + (has('cracheur') ? pick(L('cracheur'), .2, .55) : 0)),
+        ad: d.ad * Math.pow(1.55, p.star - 1) * (1 + (has('cracheur') ? pick(L('cracheur'), .35, .8) : 0)),
         as: d.as * (1 + pick(L('vent'), .12, .3) + (has('pince') ? pick(L('pince'), .3, .75) : 0)),
         armor: d.armor + res, mr: d.mr + res, range: d.range,
         mana: Math.min(d.mana[1], d.mana[0] + pick(L('phare'), 20, 50)), maxMana: d.mana[1],
         ap: [1, 1.5, 2.4][p.star - 1] * (1 + (has('songeur') ? pick(L('songeur'), .3, .75) : 0)),
         crit: has('rodeur') ? pick(L('rodeur'), .25, .5) : 0,
-        regen: has('ecume') ? pick(L('ecume'), .02, .05) : 0,
+        regen: has('ecume') ? pick(L('ecume'), .025, .05) : 0,
         vamp: has('abysse') ? pick(L('abysse'), .25, .6) : 0,
-        salt: has('sel') ? pick(L('sel'), .02, .04) : 0,
+        salt: has('sel') ? pick(L('sel'), .012, .035) : 0,
         cd: this.rng.next() * .3, stun: 0, moving: 0, frenzy: 0, frenzyT: 0, target: -1, dead: false, attacks: 0, dealt: 0,
       })
     }
