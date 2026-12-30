@@ -68,7 +68,7 @@ function c(
 }
 
 export const CREATURES: Creature[] = [
-  c('pincou', ['Pinçou', 'Pinçard', 'Pinçarque'], 1, 'melee', 'crabe', ['roche', 'pince'], ['#e0674a', '#b8452f', '#f6c9a8'], [0, 60], 'Double pince', 'frenesie', 55),
+  c('pincou', ['Pinçou', 'Pinçard', 'Pinçarque'], 1, 'melee', 'crabe', ['roche', 'pince'], ['#e0674a', '#b8452f', '#f6c9a8'], [0, 60], 'Double pince', 'frenesie', 95),
   c('gelino', ['Gélino', 'Gélume', 'Gélarche'], 1, 'mage', 'meduse', ['ecume', 'songeur'], ['#7cc6cf', '#3f8f9e', '#f5f0dc'], [15, 65], 'Rosée', 'soin', 210),
   c('piafel', ['Piafel', 'Rafalet', 'Bourrasquel'], 1, 'tir', 'oiseau', ['vent', 'cracheur'], ['#f1ece0', '#7fa796', '#e7a02e'], [0, 60], 'Piqué', 'frappe', 190),
   c('bernik', ['Bernik', 'Bernaque', 'Bernagor'], 1, 'tank', 'coquille', ['roche', 'rempart'], ['#a8937a', '#6d5b49', '#e3c79b'], [30, 80], 'Ventouse', 'bouclier', 260),
@@ -97,7 +97,7 @@ export const CREATURES: Creature[] = [
 
   c('baleor', ['Baléor', 'Baléorage', 'Baléocéan'], 5, 'mage', 'baleine', ['ecume', 'songeur'], ['#3a7f9d', '#1b4a63', '#e9f3ec'], [30, 100], 'Grande marée', 'vague', 520),
   c('vieuxphare', ['Vieux-Phare', 'Haut-Phare', 'Roi-Phare'], 5, 'tank', 'coquille', ['phare', 'roche', 'rempart'], ['#e8dcc2', '#c8452f', '#ffd95a'], [40, 100], 'Éclat tournant', 'etourdit', 420),
-  c('tempestre', ['Tempestre', 'Tempestral', 'Tempestrix'], 5, 'melee', 'oiseau', ['vent', 'pince'], ['#e9f1ee', '#3b6f86', '#f4c542'], [0, 60], 'Œil du cyclone', 'frenesie', 220),
+  c('tempestre', ['Tempestre', 'Tempestral', 'Tempestrix'], 5, 'melee', 'oiseau', ['vent', 'pince'], ['#e9f1ee', '#3b6f86', '#f4c542'], [0, 60], 'Œil du cyclone', 'frenesie', 320),
 ]
 export const BY_ID: Record<string, Creature> = Object.fromEntries(CREATURES.map(x => [x.id, x]))
 
