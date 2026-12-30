@@ -5,10 +5,10 @@ import Creature from './components/Creature.vue'
 import Sheet from './components/Sheet.vue'
 import { Combat, type Fighter } from './engine/combat'
 import { useGame } from './useGame'
-import { BENCH, BY_ID, COST_COLORS, effectsOf, MAX_LEVEL, ODDS, ROLES, TRAITS, XP_NEEDED, type Star, type TraitId } from './engine/data'
+import { BENCH, BY_ID, COST_COLORS, DIFFICULTIES, effectsOf, MAX_LEVEL, ODDS, ROLES, TRAITS, XP_NEEDED, type Star, type TraitId } from './engine/data'
 import { interest, sellPrice, streakGold, type Unit } from './engine/game'
 
-const { game, me, phase, combat, frame, match, speed, pops, shots, report, traits, act, fight, skip, next, restart, resumed } = useGame()
+const { game, me, phase, combat, frame, match, speed, pops, shots, report, traits, act, fight, skip, next, restart, setDifficulty, resumed } = useGame()
 // Le joueur est modifié sur place : ce ref suit « me », recréé à chaque action.
 const p = customRef(() => ({ get: () => me.value.p, set: () => {} }))
 const sel = ref<number | null>(null)
@@ -172,6 +172,7 @@ const place = (n: number) => n === 1 ? '1re' : `${n}e`
         <div v-else-if="phase === 'fin'" class="panel">
           <h2>{{ p.hp > 0 ? 'La marée est à toi !' : `Tu finis à la ${place(p.place)} place` }}</h2>
           <p>{{ p.hp > 0 ? 'Les sept autres sont repartis au large.' : `Tu as tenu ${game.round - 1} manches.` }}</p>
+          <div class="diff" role="group" aria-label="Difficulté"><button v-for="(d, k) in DIFFICULTIES" :key="k" :aria-pressed="game.difficulty === k" @click="setDifficulty(k)">{{ d.name }}</button></div>
           <button class="btn go" @click="again">Nouvelle partie</button>
         </div>
       </section>
@@ -184,6 +185,8 @@ const place = (n: number) => n === 1 ? '1re' : `${n}e`
       <h2>Estran</h2>
       <p>La mer s’est retirée. Sept rivaux, un seul rocher : reste le dernier en vie.</p>
       <ul><li><b>Achète</b> des créatures, puis touche-les et touche une case pour les placer. Tu peux aussi les glisser.</li><li><b>Trois identiques</b> fusionnent : c’est la mue. Pour la forme finale, il faut 3 deuxièmes formes à 1 perle, et 2 seulement à partir de 2 perles.</li><li><b>Touche une créature</b> pour voir son rôle, ses stats et son pouvoir, même pendant un combat.</li><li><b>Combine les familles</b> pour activer les synergies.</li><li><b>Épargne</b> : chaque dizaine de perles en rapporte une par manche, jusqu’à 5.</li><li><b>Monte de niveau</b> pour placer plus de créatures et en voir de plus rares.</li></ul>
+      <div class="diff" role="group" aria-label="Difficulté"><button v-for="(d, k) in DIFFICULTIES" :key="k" :aria-pressed="game.difficulty === k" @click="setDifficulty(k)">{{ d.name }}</button></div>
+      <p class="hint">{{ DIFFICULTIES[game.difficulty].text }}</p>
       <button class="btn go" @click="help = false">Jouer</button>
       <button v-if="game.round > 1" class="link" @click="again(); help = false">Abandonner et recommencer</button>
     </div></div>
@@ -227,6 +230,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .toast { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 8px; z-index: 6; width: max-content; max-width: 88vw; pointer-events: none }
 .veil { position: fixed; inset: 0; background: #0a262ecc; display: grid; place-items: center; padding: 16px; z-index: 9 }
 .modal { background: var(--sand); color: var(--ink); border-radius: 14px; padding: 20px; max-width: 420px; display: grid; gap: 10px; max-height: 92dvh; overflow: auto } .modal h2 { font-size: 30px; line-height: 1 } .modal ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px }
+.diff { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px } .diff button { min-height: 44px; border-radius: 8px; background: var(--sand2); font-weight: 600; font-size: 15px } .diff [aria-pressed=true] { background: var(--ink); color: #fff }
 .link { text-decoration: underline; font-size: 14px; min-height: 40px }
 @media (min-width: 860px) { .traits { flex-wrap: wrap } .cols { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 20px; align-items: start } .left { max-width: 600px } }
 </style>

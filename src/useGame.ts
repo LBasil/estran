@@ -1,7 +1,7 @@
 import { computed, ref, shallowRef, triggerRef } from 'vue'
 import { Game, type Income, type Match } from './engine/game'
 import { Combat, DT, traitCounts, traitLevel, type Fx } from './engine/combat'
-import { TRAITS, type TraitId } from './engine/data'
+import { TRAITS, type Difficulty, type TraitId } from './engine/data'
 
 const KEY = 'estran-partie'
 export interface Pop { n: number; text: string; pos: number; good: boolean }
@@ -76,7 +76,8 @@ export function useGame() {
     touch(); store()
   }
   function next() { phase.value = 'prep'; combat.value = null; pops.value = []; shots.value = [] }
-  function restart() { game.value = new Game(Date.now() | 0); next(); report.value = null; store() }
+  function setDifficulty(d: Difficulty) { game.value.difficulty = d; touch(); store() }
+  function restart() { game.value = new Game(Date.now() | 0, false, game.value.difficulty); next(); report.value = null; store() }
 
-  return { game, me, phase, combat, frame, match, speed, pops, shots, report, traits, act, fight, skip, next, restart, resumed: !!saved }
+  return { game, me, phase, combat, frame, match, speed, pops, shots, report, traits, act, fight, skip, next, restart, setDifficulty, resumed: !!saved }
 }

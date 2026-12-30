@@ -139,5 +139,12 @@ export const BENCH = 8
 export const SHOP = 5
 export const COLS = 7
 export const HALF_ROWS = 4
+export type Difficulty = 'tranquille' | 'normal' | 'coriace'
+/** miss : part des achats que les IA ratent · level : niveaux de retard · rolls : relances · damage : dégâts subis par le joueur. */
+export const DIFFICULTIES: Record<Difficulty, { name: string; text: string; miss: number; level: number; rolls: number; damage: number }> = {
+  tranquille: { name: 'Tranquille', text: 'Les IA ratent des achats et ne relancent jamais la boutique. Tes défaites coûtent moins cher.', miss: .3, level: 0, rolls: 0, damage: .7 },
+  normal: { name: 'Normal', text: 'Les IA font quelques erreurs. Tes défaites coûtent un peu moins cher.', miss: .15, level: 0, rolls: .5, damage: .85 },
+  coriace: { name: 'Coriace', text: 'Les IA jouent de leur mieux, sans cadeau.', miss: 0, level: 0, rolls: 1, damage: 1 },
+}
 export const START_HP = 100
 export const COST_COLORS = ['', '#8b9a99', '#4f9a63', '#3a7fc0', '#a14fb0', '#dd9a1a']
