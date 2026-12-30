@@ -1,0 +1,297 @@
+{
+  "traits": {},
+  "creatures": {
+    "pincou": {
+      "names": [
+        "Agumon",
+        "Greymon",
+        "MetalGreymon"
+      ],
+      "images": [
+        "agumon.png",
+        "greymon.png",
+        "metalgreymon.png"
+      ]
+    },
+    "gelino": {
+      "names": [
+        "Patamon",
+        "Angemon",
+        "MagnaAngemon"
+      ],
+      "images": [
+        "patamon.png",
+        "angemon.png",
+        "magnaangemon.png"
+      ]
+    },
+    "piafel": {
+      "names": [
+        "Biyomon",
+        "Birdramon",
+        "Phoenixmon"
+      ],
+      "images": [
+        "biyomon.png",
+        "birdramon.png",
+        "phoenixmon.png"
+      ]
+    },
+    "bernik": {
+      "names": [
+        "Gabumon",
+        "Garurumon",
+        "MetalGarurumon"
+      ],
+      "images": [
+        "gabumon.png",
+        "garurumon.png",
+        "metalgarurumon.png"
+      ]
+    },
+    "picot": {
+      "names": [
+        "Palmon",
+        "Vegiemon",
+        "Rosemon"
+      ],
+      "images": [
+        "palmon.png",
+        "vegiemon.png",
+        "rosemon.png"
+      ]
+    },
+    "fretil": {
+      "names": [
+        "Tentomon",
+        "Kuwagamon",
+        "Okuwamon"
+      ],
+      "images": [
+        "tentomon.png",
+        "kuwagamon.png",
+        "okuwamon.png"
+      ]
+    },
+    "lumette": {
+      "names": [
+        "Guilmon",
+        "Growlmon",
+        "WarGrowlmon"
+      ],
+      "images": [
+        "guilmon.png",
+        "growlmon.png",
+        "wargrowlmon.png"
+      ]
+    },
+    "etoilin": {
+      "names": [
+        "Gomamon",
+        "Ikkakumon",
+        "Zudomon"
+      ],
+      "images": [
+        "gomamon.png",
+        "ikkakumon.png",
+        "zudomon.png"
+      ]
+    },
+    "encrelet": {
+      "names": [
+        "Wizardmon",
+        "Wisemon",
+        "AncientWisemon"
+      ],
+      "images": [
+        "wizardmon.png",
+        "",
+        ""
+      ]
+    },
+    "phocelin": {
+      "names": [
+        "Numemon",
+        "Monzaemon",
+        "ShinMonzaemon"
+      ],
+      "images": [
+        "numemon.png",
+        "monzaemon.png",
+        ""
+      ]
+    },
+    "sternel": {
+      "names": [
+        "Kotemon",
+        "Shurimon",
+        "Karatenmon"
+      ]
+    },
+    "crevix": {
+      "names": [
+        "Elecmon",
+        "Bakemon",
+        "Phantomon"
+      ]
+    },
+    "lanternin": {
+      "names": [
+        "ToyAgumon",
+        "Deputymon",
+        "MagnaKidmon"
+      ],
+      "images": [
+        "toyagumon.png",
+        "",
+        ""
+      ]
+    },
+    "galathe": {
+      "names": [
+        "Guardromon",
+        "Knightmon",
+        "Craniamon"
+      ],
+      "images": [
+        "guardomon.png",
+        "",
+        "craniamon.png"
+      ]
+    },
+    "conquor": {
+      "names": [
+        "Frigimon",
+        "Mammothmon",
+        "AncientMegatherium"
+      ]
+    },
+    "oursombre": {
+      "names": [
+        "Thunderballmon",
+        "Mamemon",
+        "BanchoMamemon"
+      ],
+      "images": [
+        "",
+        "mamemon.png",
+        ""
+      ]
+    },
+    "asterive": {
+      "names": [
+        "Gaogamon",
+        "MachGaogamon",
+        "MirageGaogamon"
+      ],
+      "images": [
+        "gaogamon.png",
+        "machgaogamon.png",
+        "miragegaogamon.png"
+      ]
+    },
+    "meduvent": {
+      "names": [
+        "Monochromon",
+        "Triceramon",
+        "Spinomon"
+      ]
+    },
+    "rocphoque": {
+      "names": [
+        "Leomon",
+        "GrapLeomon",
+        "BanchoLeomon"
+      ],
+      "images": [
+        "leomon.png",
+        "grapleomon.png",
+        "bancholeomon.png"
+      ]
+    },
+    "poulpharon": {
+      "names": [
+        "Tyranomon",
+        "MetalTyrannomon",
+        "RustTyranomon"
+      ],
+      "images": [
+        "tyrannomon.png",
+        "metaltyrannomon.png",
+        "rusttyranomon.png"
+      ]
+    },
+    "murenox": {
+      "names": [
+        "Kabuterimon",
+        "MegaKabuterimon",
+        "HerculeKabuterimon"
+      ],
+      "images": [
+        "kabuterimon.png",
+        "megakabuterimon.png",
+        "herculeskabuterimon.png"
+      ]
+    },
+    "cormoroc": {
+      "names": [
+        "Floramon",
+        "Togemon",
+        "Piximon"
+      ],
+      "images": [
+        "",
+        "togemon.png",
+        ""
+      ]
+    },
+    "selacier": {
+      "names": [
+        "Devimon",
+        "Myotismon",
+        "VenomMyotismon"
+      ],
+      "images": [
+        "devimon.png",
+        "myotismon.png",
+        "venommyotismon.png"
+      ]
+    },
+    "baleor": {
+      "names": [
+        "Machinedramon",
+        "Millenniummon",
+        "ZeedMillenniummon"
+      ],
+      "images": [
+        "machinedramon.png",
+        "",
+        ""
+      ]
+    },
+    "vieuxphare": {
+      "names": [
+        "Titamon",
+        "Titamon Skull",
+        "Omegamon Alter-B"
+      ],
+      "images": [
+        "titamon.png",
+        "",
+        "omegamonalterb.png"
+      ]
+    },
+    "tempestre": {
+      "names": [
+        "Lucemon",
+        "LucemonFM",
+        "LucemonSM"
+      ],
+      "images": [
+        "lucemon.png",
+        "lucemonfm.png",
+        "lucemonsm.png"
+      ]
+    }
+  }
+}
