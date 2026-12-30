@@ -1,5 +1,5 @@
 // Partie complète : économie, boutique, mues, appariements, vies.
-import { BENCH, BY_ID, CREATURES, MAX_LEVEL, ODDS, POOL_SIZE, SHOP, START_HP, XP_NEEDED, type Cost, type Star } from './data'
+import { BENCH, BY_ID, CREATURES, MAX_LEVEL, mergeNeed, ODDS, POOL_SIZE, SHOP, START_HP, XP_NEEDED, type Cost, type Star } from './data'
 import { Combat, type Placed } from './combat'
 import { Rng } from './rng'
 import { aiTurn, type Style } from './ai'
@@ -19,7 +19,9 @@ const AIS: [string, Style][] = [
 ]
 export const interest = (g: number) => Math.min(5, Math.floor(g / 10))
 export const streakGold = (s: number) => { const n = Math.abs(s); return n >= 5 ? 3 : n >= 4 ? 2 : n >= 2 ? 1 : 0 }
-export const copies = (u: Unit) => Math.pow(3, u.star - 1)
+/** Nombre d'exemplaires de base que contient une forme. */
+export const copiesFor = (id: string, star: number) => { let n = 1; for (let s = 1; s < star; s++) n *= mergeNeed(BY_ID[id].cost, s); return n }
+export const copies = (u: Unit) => copiesFor(u.id, u.star)
 export const sellPrice = (u: Unit) => { const c = BY_ID[u.id].cost; return u.star === 1 ? c : Math.max(1, c * copies(u) - 1) }
 
 export class Game {
@@ -85,7 +87,8 @@ export class Game {
   private merge(p: Player, u: Unit): Unit {
     if (u.star === 3) return u
     const same = p.units.filter(o => o.id === u.id && o.star === u.star)
-    if (same.length < 3) return u
+    const need = mergeNeed(BY_ID[u.id].cost, u.star)
+    if (same.length < need) return u
     const keep = same.find(o => o.cell !== null) ?? same[0]
     p.units = p.units.filter(o => o === keep || !same.includes(o))
     keep.star = (keep.star + 1) as Star

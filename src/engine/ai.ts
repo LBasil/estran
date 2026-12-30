@@ -1,7 +1,7 @@
 // Quatre styles d'IA. Elles jouent avec les mêmes règles et le même or que le joueur.
 import { BY_ID, MAX_LEVEL, TRAITS, type TraitId } from './data'
 import { traitCounts, traitLevel } from './combat'
-import { copies, type Game, type Player, type Unit } from './game'
+import { copies, copiesFor, type Game, type Player, type Unit } from './game'
 
 /** fidele : suit ses synergies · econome : garde ses intérêts · presse : monte de niveau · chercheur : relance pour ses mues */
 export type Style = 'fidele' | 'econome' | 'presse' | 'chercheur'
@@ -29,7 +29,7 @@ export function bestBoard(units: Unit[], size: number, love: number) {
 
 function wants(p: Player, id: string, love: number) {
   const own = p.units.filter(u => u.id === id).reduce((s, u) => s + copies(u), 0)
-  if (own >= 9) return -1
+  if (own >= copiesFor(id, 3)) return -1
   const n = traitCounts(p.units)
   const fit = BY_ID[id].traits.reduce((s, t) => s + Math.min(3, n[t] ?? 0), 0)
   return own * 3 + fit * love + BY_ID[id].cost * .8 + (p.units.length < p.level + 1 ? 5 : 0)

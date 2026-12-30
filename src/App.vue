@@ -183,7 +183,7 @@ const place = (n: number) => n === 1 ? '1re' : `${n}e`
     <div v-if="help" class="veil" @click.self="help = false"><div class="modal" role="dialog" aria-label="Règles">
       <h2>Estran</h2>
       <p>La mer s’est retirée. Sept rivaux, un seul rocher : reste le dernier en vie.</p>
-      <ul><li><b>Achète</b> des créatures, puis touche-les et touche une case pour les placer. Tu peux aussi les glisser.</li><li><b>Trois identiques</b> fusionnent : c’est la mue. Neuf copies donnent la forme finale.</li><li><b>Touche une créature</b> pour voir son rôle, ses stats et son pouvoir, même pendant un combat.</li><li><b>Combine les familles</b> pour activer les synergies.</li><li><b>Épargne</b> : chaque dizaine de perles en rapporte une par manche, jusqu’à 5.</li><li><b>Monte de niveau</b> pour placer plus de créatures et en voir de plus rares.</li></ul>
+      <ul><li><b>Achète</b> des créatures, puis touche-les et touche une case pour les placer. Tu peux aussi les glisser.</li><li><b>Trois identiques</b> fusionnent : c’est la mue. Pour la forme finale, il faut 3 deuxièmes formes à 1 perle, et 2 seulement à partir de 2 perles.</li><li><b>Touche une créature</b> pour voir son rôle, ses stats et son pouvoir, même pendant un combat.</li><li><b>Combine les familles</b> pour activer les synergies.</li><li><b>Épargne</b> : chaque dizaine de perles en rapporte une par manche, jusqu’à 5.</li><li><b>Monte de niveau</b> pour placer plus de créatures et en voir de plus rares.</li></ul>
       <button class="btn go" @click="help = false">Jouer</button>
       <button v-if="game.round > 1" class="link" @click="again(); help = false">Abandonner et recommencer</button>
     </div></div>
