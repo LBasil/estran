@@ -33,20 +33,21 @@ export interface Creature {
   images?: [string, string, string]
 }
 
-export interface Trait { id: TraitId; name: string; steps: number[]; color: string; text: string; effects: string[] }
+export interface Trait { id: TraitId; name: string; steps: number[]; color: string; text: string; /** Force de l’effet à chaque palier. */ values: number[]; show: (v: number) => string }
+const pct = (v: number) => `${String(Math.round(v * 1000) / 10).replace('.', ',')} %`
 
 export const TRAITS: Record<TraitId, Trait> = {
-  ecume: { id: 'ecume', name: 'Écume', steps: [2, 4], color: '#3f9fb5', text: 'Les Écumes récupèrent des PV chaque seconde.', effects: ['2,5 % par s', '5 % par s'] },
-  roche: { id: 'roche', name: 'Roche', steps: [2, 4], color: '#8a7763', text: 'Les Roches gagnent armure et résistance.', effects: ['+30', '+75'] },
-  abysse: { id: 'abysse', name: 'Abysse', steps: [2, 4], color: '#5a4b9a', text: 'Les Abysses se soignent d’une part des dégâts infligés.', effects: ['25 %', '60 %'] },
-  vent: { id: 'vent', name: 'Vent', steps: [2, 4], color: '#6fa58c', text: 'Toute l’équipe attaque plus vite.', effects: ['+12 %', '+30 %'] },
-  sel: { id: 'sel', name: 'Sel', steps: [2, 4], color: '#c98a9b', text: 'Les attaques des Sels rongent les PV max, en dégâts bruts.', effects: ['1,2 %', '3,5 %'] },
-  phare: { id: 'phare', name: 'Phare', steps: [2, 4], color: '#d99a1c', text: 'Toute l’équipe commence avec du mana.', effects: ['+20', '+50'] },
-  rempart: { id: 'rempart', name: 'Rempart', steps: [2, 4, 6], color: '#4f6d8f', text: 'Les Remparts gagnent des PV.', effects: ['+180', '+400', '+700'] },
-  pince: { id: 'pince', name: 'Pince', steps: [2, 4], color: '#d9583b', text: 'Les Pinces attaquent plus vite.', effects: ['+30 %', '+75 %'] },
-  cracheur: { id: 'cracheur', name: 'Cracheur', steps: [2, 4], color: '#7d9434', text: 'Les Cracheurs gagnent des dégâts d’attaque.', effects: ['+35 %', '+80 %'] },
-  songeur: { id: 'songeur', name: 'Songeur', steps: [2, 4], color: '#a4579b', text: 'Les Songeurs gagnent de la puissance de pouvoir.', effects: ['+30 %', '+75 %'] },
-  rodeur: { id: 'rodeur', name: 'Rôdeur', steps: [2, 3], color: '#3d4a52', text: 'Les Rôdeurs bondissent derrière l’ennemi et font des coups critiques.', effects: ['25 % de critique', '50 % de critique'] },
+  ecume: { id: 'ecume', name: 'Écume', steps: [2, 4], color: '#3f9fb5', text: 'Les Écumes récupèrent des PV chaque seconde.', values: [.025, .05], show: v => `${pct(v)} par s` },
+  roche: { id: 'roche', name: 'Roche', steps: [2, 4], color: '#8a7763', text: 'Les Roches gagnent armure et résistance.', values: [30, 75], show: v => `+${Math.round(v)}` },
+  abysse: { id: 'abysse', name: 'Abysse', steps: [2, 4], color: '#5a4b9a', text: 'Les Abysses se soignent d’une part des dégâts infligés.', values: [.25, .6], show: pct },
+  vent: { id: 'vent', name: 'Vent', steps: [2, 4], color: '#6fa58c', text: 'Toute l’équipe attaque plus vite.', values: [.12, .3], show: v => `+${pct(v)}` },
+  sel: { id: 'sel', name: 'Sel', steps: [2, 4], color: '#c98a9b', text: 'Les attaques des Sels rongent les PV max, en dégâts bruts.', values: [.012, .035], show: pct },
+  phare: { id: 'phare', name: 'Phare', steps: [2, 4], color: '#d99a1c', text: 'Toute l’équipe commence avec du mana.', values: [20, 50], show: v => `+${Math.round(v)}` },
+  rempart: { id: 'rempart', name: 'Rempart', steps: [2, 4, 6], color: '#4f6d8f', text: 'Les Remparts gagnent des PV.', values: [180, 400, 700], show: v => `+${Math.round(v)}` },
+  pince: { id: 'pince', name: 'Pince', steps: [2, 4], color: '#d9583b', text: 'Les Pinces attaquent plus vite.', values: [.3, .75], show: v => `+${pct(v)}` },
+  cracheur: { id: 'cracheur', name: 'Cracheur', steps: [2, 4], color: '#7d9434', text: 'Les Cracheurs gagnent des dégâts d’attaque.', values: [.35, .8], show: v => `+${pct(v)}` },
+  songeur: { id: 'songeur', name: 'Songeur', steps: [2, 4], color: '#a4579b', text: 'Les Songeurs gagnent de la puissance de pouvoir.', values: [.3, .75], show: v => `+${pct(v)}` },
+  rodeur: { id: 'rodeur', name: 'Rôdeur', steps: [2, 3], color: '#3d4a52', text: 'Les Rôdeurs bondissent derrière l’ennemi et font des coups critiques.', values: [.25, .5], show: v => `${pct(v)} de critique` },
 }
 
 const BASE: Record<Role, Pick<Creature, 'hp' | 'ad' | 'as' | 'armor' | 'mr' | 'range'>> = {
@@ -99,6 +100,29 @@ export const CREATURES: Creature[] = [
   c('vieuxphare', ['Vieux-Phare', 'Haut-Phare', 'Roi-Phare'], 5, 'tank', 'coquille', ['phare', 'roche', 'rempart'], ['#e8dcc2', '#c8452f', '#ffd95a'], [40, 100], 'Éclat tournant', 'etourdit', 420),
   c('tempestre', ['Tempestre', 'Tempestral', 'Tempestrix'], 5, 'melee', 'oiseau', ['vent', 'pince'], ['#e9f1ee', '#3b6f86', '#f4c542'], [0, 60], 'Œil du cyclone', 'frenesie', 320),
 ]
+export interface Tiers { steps: number[]; values: number[] }
+const BASE_TIERS = Object.fromEntries(Object.values(TRAITS).map(t => [t.id, { steps: [...t.steps], values: [...t.values] }])) as Record<TraitId, Tiers>
+/**
+ * Paliers réellement atteignables avec n membres. Une famille trop petite pour son palier suivant
+ * reçoit à la place un effet intermédiaire, à la hauteur de ce qu'elle peut réunir.
+ */
+export function fitTiers(id: TraitId, n: number): Tiers {
+  const { steps, values } = BASE_TIERS[id]
+  const k = steps.filter(s => s <= n).length
+  if (k === 0) return { steps: steps.slice(0, 1), values: values.slice(0, 1) }
+  const out = { steps: steps.slice(0, k), values: values.slice(0, k) }
+  if (k === steps.length) return out
+  const gap = values[k] - values[k - 1], part = (n - steps[k - 1]) / (steps[k] - steps[k - 1])
+  if (part > 0) { out.steps.push(n); out.values.push(values[k - 1] + gap * part) }
+  else if (k === 1) out.values[0] += gap * .15
+  return out
+}
+/** À rappeler dès que la composition des familles change. */
+export function refitTraits() {
+  for (const t of Object.values(TRAITS)) Object.assign(t, fitTiers(t.id, CREATURES.filter(c => c.traits.includes(t.id)).length))
+}
+export const effectsOf = (id: TraitId, tiers: Tiers = TRAITS[id]) => tiers.values.map(TRAITS[id].show)
+
 export const BY_ID: Record<string, Creature> = Object.fromEntries(CREATURES.map(x => [x.id, x]))
 
 /** Exemplaires identiques à réunir pour muer. La 3e forme en demande moins dès 2 perles, sinon elle ne sort jamais. */

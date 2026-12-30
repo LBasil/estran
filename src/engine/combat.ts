@@ -38,7 +38,6 @@ const NEIGH: number[][] = Array.from({ length: ROWS * COLS }, (_, a) =>
 /** Case globale : camp 0 en bas, camp 1 en haut (retourné). */
 export const globalCell = (cell: number, side: 0 | 1) => side === 0 ? HALF_ROWS * COLS + cell : HALF_ROWS * COLS - 1 - cell
 
-const pick = (lvl: number, ...v: number[]) => lvl ? v[lvl - 1] : 0
 
 export class Combat {
   units: Fighter[] = []
@@ -57,24 +56,24 @@ export class Combat {
 
   private build(team: Placed[], side: 0 | 1) {
     const n = traitCounts(team)
-    const L = (t: TraitId) => traitLevel(t, n[t])
+    const val = (t: TraitId) => { const l = traitLevel(t, n[t]); return l ? TRAITS[t].values[l - 1] : 0 }
     for (const p of team) {
       const d = BY_ID[p.id], has = (t: TraitId) => d.traits.includes(t)
       const m = Math.pow(1.8, p.star - 1)
-      const maxHp = Math.round(d.hp * m + (has('rempart') ? pick(L('rempart'), 180, 400, 700) : 0))
-      const res = has('roche') ? pick(L('roche'), 30, 75) : 0
+      const maxHp = Math.round(d.hp * m + (has('rempart') ? val('rempart') : 0))
+      const res = has('roche') ? val('roche') : 0
       this.units.push({
         key: this.units.length, side, id: p.id, star: p.star, pos: globalCell(p.cell, side),
         hp: maxHp, maxHp, shield: 0,
-        ad: d.ad * Math.pow(1.55, p.star - 1) * (1 + (has('cracheur') ? pick(L('cracheur'), .35, .8) : 0)),
-        as: d.as * (1 + pick(L('vent'), .12, .3) + (has('pince') ? pick(L('pince'), .3, .75) : 0)),
+        ad: d.ad * Math.pow(1.55, p.star - 1) * (1 + (has('cracheur') ? val('cracheur') : 0)),
+        as: d.as * (1 + val('vent') + (has('pince') ? val('pince') : 0)),
         armor: d.armor + res, mr: d.mr + res, range: d.range,
-        mana: Math.min(d.mana[1], d.mana[0] + pick(L('phare'), 20, 50)), maxMana: d.mana[1],
-        ap: [1, 1.5, 2.4][p.star - 1] * (1 + (has('songeur') ? pick(L('songeur'), .3, .75) : 0)),
-        crit: has('rodeur') ? pick(L('rodeur'), .25, .5) : 0,
-        regen: has('ecume') ? pick(L('ecume'), .025, .05) : 0,
-        vamp: has('abysse') ? pick(L('abysse'), .25, .6) : 0,
-        salt: has('sel') ? pick(L('sel'), .012, .035) : 0,
+        mana: Math.min(d.mana[1], d.mana[0] + val('phare')), maxMana: d.mana[1],
+        ap: [1, 1.5, 2.4][p.star - 1] * (1 + (has('songeur') ? val('songeur') : 0)),
+        crit: has('rodeur') ? val('rodeur') : 0,
+        regen: has('ecume') ? val('ecume') : 0,
+        vamp: has('abysse') ? val('abysse') : 0,
+        salt: has('sel') ? val('sel') : 0,
         cd: this.rng.next() * .3, stun: 0, moving: 0, frenzy: 0, frenzyT: 0, target: -1, dead: false, attacks: 0, dealt: 0,
       })
     }
