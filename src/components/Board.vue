@@ -6,7 +6,7 @@ import { ROWS, globalCell, type Combat } from '../engine/combat'
 import type { Unit } from '../engine/game'
 import type { Pop, Shot } from '../useGame'
 
-const props = defineProps<{ units: Unit[]; combat: Combat | null; frame: number; pops: Pop[]; shots: Shot[]; speed: number; selected: number | null; drag: number | null; planning: boolean; watched: number | null }>()
+const props = defineProps<{ units: Unit[]; combat: Combat | null; frame: number; pops: Pop[]; shots: Shot[]; speed: number; selected: number | null; drag: number | null; planning: boolean; watched: number | null; hint?: number | null }>()
 // Géométrie : hexagones pointe en haut, 7 colonnes et demie de large.
 const W = 100 / (COLS + .5), H = W * 1.1547, RATIO = H * .75 * (ROWS - 1) + H
 const xy = (p: number) => { const r = Math.floor(p / COLS), q = p % COLS; return { x: W * (q + .5 + (r & 1) * .5), y: H * (.5 + r * .75) } }
@@ -26,7 +26,7 @@ const list = computed(() => props.frame >= 0 && props.combat
     <svg class="grid" :viewBox="`0 0 100 ${RATIO}`">
       <polygon v-for="c in cells" :key="c.p" :points="c.pts" :class="{ mine: c.mine, open: planning && c.mine && (selected !== null || drag !== null) }" :data-cell="c.mine ? c.p - 28 : undefined" />
     </svg>
-    <div v-for="u in list" :key="u.k" class="u" :class="{ foe: u.foe, dead: u.dead, hex: framed(u.id, u.star), sel: u.uid >= 0 ? u.uid === selected : u.fk === watched, ghost: u.uid === drag, stun: u.stun, hot: u.hot }" :style="{ ...at(u.pos), '--c': COST_COLORS[BY_ID[u.id].cost] }" :data-uid="u.uid >= 0 ? u.uid : undefined" :data-fk="u.fk >= 0 ? u.fk : undefined">
+    <div v-for="u in list" :key="u.k" class="u" :class="{ foe: u.foe, dead: u.dead, hex: framed(u.id, u.star), sel: u.uid >= 0 ? u.uid === selected : u.fk === watched, ghost: u.uid === drag, hint: u.uid >= 0 && u.uid === hint, stun: u.stun, hot: u.hot }" :style="{ ...at(u.pos), '--c': COST_COLORS[BY_ID[u.id].cost] }" :data-uid="u.uid >= 0 ? u.uid : undefined" :data-fk="u.fk >= 0 ? u.fk : undefined">
       <div class="body" :class="u.beat >= 0 && (u.beat ? 'b1' : 'b0')"><Creature :id="u.id" :star="u.star" :flip="u.foe" /></div>
       <div class="bars" v-if="u.mana >= 0"><i class="hp" :style="{ width: u.hp * 100 + '%' }" /><i class="sh" :style="{ width: u.sh * 100 + '%' }" /><i class="mp" :style="{ width: u.mana * 100 + '%' }" /></div>
       <div class="stars" :aria-label="`mue ${u.star}`"><b v-for="s in u.star" :key="s" /></div>
@@ -53,6 +53,7 @@ polygon.open { fill: #f6e9b8; stroke: #d99a1c }
 @keyframes bop1 { 40% { transform: translateY(-9%) scale(1.09) } }
 .dead { opacity: 0; pointer-events: none } .ghost { opacity: .3 }
 .sel .body { filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 5px var(--gold)) }
+.hint .body { filter: drop-shadow(0 0 4px var(--gold)) drop-shadow(0 0 3px var(--gold)) }
 .stun .body { filter: grayscale(.8) brightness(1.15) } .hot .body { filter: drop-shadow(0 0 4px #ffb02e) }
 .hex { width: calc(var(--w) * .95); aspect-ratio: 1 / 1.1547; transform: translate(-50%, -50%) } .hex::before { display: none }
 .hex .body { clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: var(--c); padding: 5% }

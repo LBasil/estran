@@ -27,7 +27,7 @@ export function bestBoard(units: Unit[], size: number, love: number) {
   return chosen
 }
 
-function wants(p: Player, id: string, love: number) {
+export function wants(p: Player, id: string, love: number) {
   const own = p.units.filter(u => u.id === id).reduce((s, u) => s + copies(u), 0)
   if (own >= copiesFor(id, 3)) return -1
   const n = traitCounts(p.units)
