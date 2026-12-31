@@ -53,14 +53,16 @@ export function useGame() {
     const ms = g.pairings(), mine = ms.find(m => m.a === 0)!
     others = ms.filter(m => m !== mine).map(m => ({ m, c: g.combat(m).run() }))
     match.value = mine; combat.value = g.combat(mine); phase.value = 'combat'; touch()
+    const mineFight = combat.value
     let last = performance.now(), acc = -.6
     const loop = (t: number) => {
-      const c = combat.value!
+      const c = combat.value
+      if (!c || c !== mineFight) return
       acc += Math.min(.25, (t - last) / 1000) * speed.value; last = t
       let moved = false
       while (acc >= DT && !c.over) { acc -= DT; c.tick(); show(c, c.fx); moved = true }
       if (moved) frame.value++
-      if (c.over) { later(900, end); return }
+      if (c.over) { later(900, () => { if (combat.value === c) end() }); return }
       raf = requestAnimationFrame(loop)
     }
     raf = requestAnimationFrame(loop)
@@ -77,7 +79,7 @@ export function useGame() {
   }
   function next() { phase.value = 'prep'; combat.value = null; pops.value = []; shots.value = [] }
   function setDifficulty(d: Difficulty) { game.value.difficulty = d; touch(); store() }
-  function restart() { game.value = new Game(Date.now() | 0, false, game.value.difficulty); next(); report.value = null; store() }
+  function restart() { cancelAnimationFrame(raf); game.value = new Game(Date.now() | 0, false, game.value.difficulty); next(); report.value = null; store() }
 
   return { game, me, phase, combat, frame, match, speed, pops, shots, report, traits, act, fight, skip, next, restart, setDifficulty, resumed: !!saved }
 }
