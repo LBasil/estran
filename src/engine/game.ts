@@ -63,6 +63,15 @@ export class Game {
     }
     return CREATURES[0].id
   }
+  /** Exemplaires encore à tirer. Ceux de la boutique affichée y retournent à la relance. */
+  available(p: Player, id: string) { return this.pool[id] + p.shop.filter(s => s === id).length }
+  /** Chance de voir au moins un exemplaire dans une nouvelle boutique, au niveau donné. */
+  shopChance(p: Player, id: string, level = p.level) {
+    const cost = BY_ID[id].cost
+    const total = CREATURES.filter(d => d.cost === cost).reduce((n, d) => n + this.available(p, d.id), 0)
+    const one = total ? ODDS[level][cost - 1] / 100 * this.available(p, id) / total : 0
+    return 1 - Math.pow(1 - one, SHOP)
+  }
   fillShop(p: Player) {
     for (const s of p.shop) if (s) this.pool[s]++
     p.shop = Array.from({ length: SHOP }, () => this.draw(p.level))
