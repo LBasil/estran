@@ -1,9 +1,10 @@
 import { computed, ref, shallowRef, triggerRef } from 'vue'
 import { Game, type Income, type Match } from './engine/game'
 import { Combat, DT, traitCounts, traitLevel, type Fx } from './engine/combat'
+import { cleanRounds, emptyJournal, logRound, type GameLog, type Journal } from './engine/stats'
 import { TRAITS, type Difficulty, type TraitId } from './engine/data'
 
-const KEY = 'estran-partie'
+const KEY = 'estran-partie', JOURNAL = 'estran-journal', HISTORY = 'estran-historique', MAX_GAMES = 100
 export interface Pop { n: number; text: string; pos: number; good: boolean }
 export interface Shot { n: number; from: number; to: number; cast: boolean }
 
@@ -22,6 +23,21 @@ export function useGame() {
   const report = ref<{ result: 'win' | 'loss' | 'draw'; lost: number; income: Income; foe: string } | null>(null)
   const touch = () => triggerRef(game)
   const me = computed(() => ({ p: game.value.players[0] }))
+  const read = (k: string) => { try { return JSON.parse(localStorage.getItem(k) ?? 'null') } catch { return null } }
+  const write = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { /* stockage indisponible ou plein */ } }
+  const oldJournal = saved ? read(JOURNAL) : null
+  const journal = shallowRef<Journal>(oldJournal ? { ...oldJournal, rounds: cleanRounds(oldJournal.rounds) } : emptyJournal(game.value.difficulty))
+  const old = read(HISTORY)
+  const games = shallowRef<GameLog[]>(Array.isArray(old) ? old.filter(g => g && g.end).map(g => ({ ...g, rounds: cleanRounds(g.rounds) })) : [])
+  const lastRound = computed(() => journal.value.rounds[journal.value.rounds.length - 1])
+  /** Range la partie en cours dans l'historique. place : null si elle est abandonnée. */
+  function archive(place: number | null) {
+    const j = journal.value
+    if (!j.rounds.length) return
+    games.value = [...games.value, { ...j, end: Date.now(), place, level: game.value.players[0].level, last: j.rounds[j.rounds.length - 1].r }].slice(-MAX_GAMES)
+    write(HISTORY, games.value)
+  }
+  function clearHistory() { games.value = []; write(HISTORY, []) }
   let n = 0, raf = 0, others: { m: Match; c: Combat }[] = []
   if (game.value.finished || game.value.players[0].hp <= 0) phase.value = 'fin'
 
@@ -72,14 +88,18 @@ export function useGame() {
   function end() {
     if (phase.value !== 'combat') return
     const g = game.value, p = g.players[0], hp = p.hp, foe = g.players[match.value!.b].name
+    const r = g.round
     const income = g.resolve([{ m: match.value!, c: combat.value! }, ...others])
     report.value = { result: p.last!, lost: hp - p.hp, income, foe }
+    journal.value = { ...journal.value, difficulty: g.difficulty, rounds: [...journal.value.rounds, logRound(combat.value!, { r, foe, res: p.last!, lost: hp - p.hp })] }
+    write(JOURNAL, journal.value)
     phase.value = p.hp <= 0 || g.finished ? 'fin' : 'bilan'
+    if (phase.value === 'fin') archive(p.place)
     touch(); store()
   }
   function next() { phase.value = 'prep'; combat.value = null; pops.value = []; shots.value = [] }
   function setDifficulty(d: Difficulty) { game.value.difficulty = d; touch(); store() }
-  function restart() { cancelAnimationFrame(raf); game.value = new Game(Date.now() | 0, false, game.value.difficulty); next(); report.value = null; store() }
+  function restart() { if (phase.value !== 'fin') archive(null); cancelAnimationFrame(raf); game.value = new Game(Date.now() | 0, false, game.value.difficulty); next(); report.value = null; journal.value = emptyJournal(game.value.difficulty); write(JOURNAL, journal.value); store() }
 
-  return { game, me, phase, combat, frame, match, speed, pops, shots, report, traits, act, fight, skip, next, restart, setDifficulty, resumed: !!saved }
+  return { game, me, phase, combat, frame, match, speed, pops, shots, report, traits, act, fight, skip, next, restart, setDifficulty, journal, games, lastRound, clearHistory, resumed: !!saved }
 }

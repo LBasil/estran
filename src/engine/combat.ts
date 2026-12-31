@@ -15,7 +15,7 @@ export interface Fighter {
   hp: number; maxHp: number; shield: number; ad: number; as: number; armor: number; mr: number; range: number
   mana: number; maxMana: number; ap: number; crit: number; regen: number; vamp: number; salt: number
   cd: number; stun: number; moving: number; frenzy: number; frenzyT: number; target: number; dead: boolean
-  attacks: number; dealt: number
+  attacks: number; dealt: number; kills: number
 }
 export interface Fx { t: 'hit' | 'cast' | 'dmg' | 'heal'; from: number; to: number; v: number; ranged?: boolean }
 
@@ -74,7 +74,7 @@ export class Combat {
         regen: has('ecume') ? val('ecume') : 0,
         vamp: has('abysse') ? val('abysse') : 0,
         salt: has('sel') ? val('sel') : 0,
-        cd: this.rng.next() * .3, stun: 0, moving: 0, frenzy: 0, frenzyT: 0, target: -1, dead: false, attacks: 0, dealt: 0,
+        cd: this.rng.next() * .3, stun: 0, moving: 0, frenzy: 0, frenzyT: 0, target: -1, dead: false, attacks: 0, dealt: 0, kills: 0,
       })
     }
   }
@@ -105,7 +105,7 @@ export class Combat {
     const s = Math.min(to.shield, d); to.shield -= s; d -= s
     to.hp -= d
     if (type !== 'brut') to.mana = Math.min(to.maxMana, to.mana + Math.min(12, d / to.maxHp * 60))
-    if (to.hp <= 0) { to.hp = 0; to.dead = true }
+    if (to.hp <= 0) { to.hp = 0; to.dead = true; from.kills++ }
   }
 
   private cast(u: Fighter, t: Fighter) {
