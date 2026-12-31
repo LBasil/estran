@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, customRef, onMounted, onUnmounted, ref } from 'vue'
+import { computed, customRef, onMounted, onUnmounted, ref, watch } from 'vue'
 import Board from './components/Board.vue'
 import Creature from './components/Creature.vue'
 import Sheet from './components/Sheet.vue'
@@ -14,6 +14,7 @@ const p = customRef(() => ({ get: () => me.value.p, set: () => {} }))
 const sel = ref<number | null>(null)
 const trait = ref<TraitId | null>(null)
 const help = ref(!resumed)
+const quit = ref(false)
 const ranking = ref(false)
 const bench = computed(() => Array.from({ length: BENCH }, (_, b) => p.value.units.find(u => u.cell === null && u.bench === b)))
 const board = computed(() => p.value.units.filter(u => u.cell !== null))
@@ -98,6 +99,10 @@ function buy(k: number) {
 function sellSel() { const u = unit.value; if (u) act(() => game.value.sell(p.value, u)); sel.value = null }
 function go() { closeSheet(); infos.value = false; fight() }
 function again() { closeSheet(); trait.value = null; restart() }
+/** La difficulté choisie ici ne s'applique qu'à la nouvelle partie. */
+const nextDiff = ref(game.value.difficulty)
+watch(quit, q => { if (q) nextDiff.value = game.value.difficulty })
+function giveUp() { quit.value = false; setDifficulty(nextDiff.value); again() }
 const place = (n: number) => n === 1 ? '1re' : `${n}e`
 </script>
 
@@ -106,7 +111,10 @@ const place = (n: number) => n === 1 ? '1re' : `${n}e`
     <header>
       <button class="hp" @click="ranking = !ranking" :aria-expanded="ranking"><b>{{ p.hp }}</b> PV</button>
       <div class="mid"><b>Manche {{ phase === 'bilan' || phase === 'fin' ? game.round - 1 : game.round }}</b><span v-if="foe">contre {{ foe.name }}{{ match?.ghost ? ' (reflet)' : '' }}</span><span v-else>{{ game.alive.length }} joueurs en lice</span></div>
-      <button class="q" @click="help = true" aria-label="Règles">?</button>
+      <div class="tools">
+        <button v-if="phase !== 'fin'" class="q" @click="quit = true" aria-label="Abandonner la partie"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 21V4M6 4h12l-3 4 3 4H6" /></svg></button>
+        <button class="q" @click="help = true" aria-label="Règles">?</button>
+      </div>
     </header>
 
     <div class="lives" aria-label="Classement">
@@ -181,6 +189,14 @@ const place = (n: number) => n === 1 ? '1re' : `${n}e`
     <div v-if="dragged && drag" class="fly" :style="{ left: drag.x + 'px', top: drag.y + 'px' }"><Creature :id="dragged.id" :star="dragged.star" /></div>
     <div v-if="toast" class="toast" role="status">{{ toast }}</div>
 
+    <div v-if="quit" class="veil" @click.self="quit = false"><div class="modal" role="dialog" aria-label="Abandonner la partie">
+      <h2 class="small">Abandonner la partie ?</h2>
+      <p>Ta partie en cours sera perdue, et une nouvelle commencera aussitôt.</p>
+      <div class="diff" role="group" aria-label="Difficulté"><button v-for="(d, k) in DIFFICULTIES" :key="k" :aria-pressed="nextDiff === k" @click="nextDiff = k">{{ d.name }}</button></div>
+      <button class="btn go" @click="giveUp">Abandonner et rejouer</button>
+      <button class="btn" @click="quit = false">Continuer ma partie</button>
+    </div></div>
+
     <div v-if="help" class="veil" @click.self="help = false"><div class="modal" role="dialog" aria-label="Règles">
       <h2>Estran</h2>
       <p>La mer s’est retirée. Sept rivaux, un seul rocher : reste le dernier en vie.</p>
@@ -188,7 +204,6 @@ const place = (n: number) => n === 1 ? '1re' : `${n}e`
       <div class="diff" role="group" aria-label="Difficulté"><button v-for="(d, k) in DIFFICULTIES" :key="k" :aria-pressed="game.difficulty === k" @click="setDifficulty(k)">{{ d.name }}</button></div>
       <p class="hint">{{ DIFFICULTIES[game.difficulty].text }}</p>
       <button class="btn go" @click="help = false">Jouer</button>
-      <button v-if="game.round > 1" class="link" @click="again(); help = false">Abandonner et recommencer</button>
     </div></div>
   </main>
 </template>
@@ -198,7 +213,7 @@ main { max-width: 1060px; margin: 0 auto; min-height: 100dvh; padding: max(8px, 
 header { display: flex; align-items: center; justify-content: space-between; gap: 10px }
 .hp { background: var(--coral); color: #fff; border-radius: 8px; padding: 0 12px; height: 40px; min-width: 76px } .hp b { font-size: 20px }
 .mid { text-align: center; display: grid; font-size: 13px } .mid b { font-size: 16px; color: #fff }
-.q { width: 40px; height: 40px; border-radius: 8px; background: var(--sea2); font-weight: 700; margin-left: 36px }
+.q { width: 40px; height: 40px; border-radius: 8px; background: var(--sea2); font-weight: 700; display: grid; place-items: center } .tools { display: flex; gap: 6px }
 .lives { display: flex; gap: 4px; margin: 8px 0 }
 .lives div { flex: 1; height: 24px; position: relative; background: #0c3039; border-radius: 4px; overflow: hidden; text-align: center; font-size: 11px; line-height: 24px }
 .lives i { position: absolute; left: 0; right: 0; bottom: 0; background: #2d7480 } .lives .me i { background: var(--coral) } .lives span { position: relative; color: #fff }
@@ -220,7 +235,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .card { position: relative; background: var(--card); border-radius: 8px; border-top: 5px solid var(--c); padding: 3px 1px 5px; display: flex; flex-direction: column; align-items: center; overflow: hidden }
 .card .pic { width: 52px; height: 52px; margin: 2px 0 } .card b { font-size: 12px; font-stretch: 85%; white-space: nowrap } .card em { font-style: normal; font-size: 11px; font-weight: 700 } .hint { font-size: 13px; color: var(--mut); margin-bottom: 6px } .card small { font-size: 11px; color: var(--mut); line-height: 1.25 }
 .card.empty { background: var(--sand2); border-color: transparent; opacity: .6 } .card.poor .pic, .card.poor b { opacity: .45 } .card.dup { box-shadow: 0 0 0 2px var(--gold) }
-.cost { position: absolute; left: 4px; top: 1px; font-weight: 700; font-size: 13px } .own { position: absolute; right: 3px; top: 1px; font-size: 11px; font-weight: 700; color: #8a5a00 }
+.cost { position: absolute; z-index: 1; left: 2px; top: 1px; min-width: 18px; text-align: center; border-radius: 5px; background: var(--card); font-weight: 700; font-size: 13px } .own { position: absolute; z-index: 1; right: 2px; top: 1px; padding: 0 3px; border-radius: 5px; background: var(--card); font-size: 11px; font-weight: 700; color: #8a5a00 }
 .sellzone { height: 146px; border: 2px dashed var(--coral); border-radius: 8px; display: grid; place-items: center; font-weight: 650; color: #a5341c }
 .acts { display: flex; gap: 6px } .cards + .acts, .sellzone + .acts { margin-top: 8px } .acts .btn { flex: 1 }
 .btn { min-height: 46px; border-radius: 8px; background: var(--sand2); font-weight: 650; font-size: 15px; line-height: 1.15; padding: 4px 8px } .btn small { display: block; font-weight: 450; font-size: 11px }
@@ -229,7 +244,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .fly { position: fixed; width: 64px; height: 64px; transform: translate(-50%, -70%); pointer-events: none; z-index: 5 }
 .toast { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 8px; z-index: 6; width: max-content; max-width: 88vw; pointer-events: none }
 .veil { position: fixed; inset: 0; background: #0a262ecc; display: grid; place-items: center; padding: 16px; z-index: 9 }
-.modal { background: var(--sand); color: var(--ink); border-radius: 14px; padding: 20px; max-width: 420px; display: grid; gap: 10px; max-height: 92dvh; overflow: auto } .modal h2 { font-size: 30px; line-height: 1 } .modal ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px }
+.modal { background: var(--sand); color: var(--ink); border-radius: 14px; padding: 20px; max-width: 420px; display: grid; gap: 10px; max-height: 92dvh; overflow: auto } .modal h2 { font-size: 30px; line-height: 1 } .modal h2.small { font-size: 22px } .modal ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px }
 .diff { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px } .diff button { min-height: 44px; border-radius: 8px; background: var(--sand2); font-weight: 600; font-size: 15px } .diff [aria-pressed=true] { background: var(--ink); color: #fff }
 .link { text-decoration: underline; font-size: 14px; min-height: 40px }
 @media (min-width: 860px) { .traits { flex-wrap: wrap } .cols { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 20px; align-items: start } .left { max-width: 600px } }
