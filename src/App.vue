@@ -7,6 +7,7 @@ import Sheet from './components/Sheet.vue'
 import { Combat, type Fighter } from './engine/combat'
 import { useGame } from './useGame'
 import { BENCH, BY_ID, COST_COLORS, CREATURES, DIFFICULTIES, effectsOf, MAX_LEVEL, ODDS, ROLES, TRAITS, XP_NEEDED, type Star, type TraitId } from './engine/data'
+import { advise } from './engine/advice'
 import { interest, sellPrice, streakGold, type Unit } from './engine/game'
 
 const { game, me, phase, combat, frame, match, speed, pops, shots, report, traits, act, fight, skip, next, restart, setDifficulty, resumed } = useGame()
@@ -17,6 +18,11 @@ const trait = ref<TraitId | null>(null)
 const help = ref(!resumed)
 const quit = ref(false)
 const codex = ref(false)
+// ---- Conseils, désactivables ----
+const AIDE = 'estran-aide'
+const aide = ref((() => { try { return localStorage.getItem(AIDE) !== 'non' } catch { return true } })())
+function setAide(v: boolean) { aide.value = v; try { localStorage.setItem(AIDE, v ? 'oui' : 'non') } catch { /* stockage indisponible */ } }
+const tip = computed(() => aide.value && phase.value === 'prep' && !game.value.finished ? advise(game.value, p.value) : null)
 const ranking = ref(false)
 const bench = computed(() => Array.from({ length: BENCH }, (_, b) => p.value.units.find(u => u.cell === null && u.bench === b)))
 const board = computed(() => p.value.units.filter(u => u.cell !== null))
@@ -126,8 +132,8 @@ const place = (n: number) => n === 1 ? '1re' : `${n}e`
 
     <div class="cols">
       <section class="left">
-        <Board :units="board" :combat="combat" :frame="frame" :pops="pops" :shots="shots" :speed="speed" :selected="sel" :drag="dragged?.uid ?? null" :planning="phase === 'prep'" :watched="watched" />
-        <div class="bench"><div v-for="(u, b) in bench" :key="b" class="slot" :data-bench="b" :class="{ sel: u && u.uid === sel }">
+        <Board :units="board" :combat="combat" :frame="frame" :pops="pops" :shots="shots" :speed="speed" :selected="sel" :drag="dragged?.uid ?? null" :planning="phase === 'prep'" :watched="watched" :hint="tip?.do === 'place' ? tip.out?.uid : null" />
+        <div class="bench"><div v-for="(u, b) in bench" :key="b" class="slot" :data-bench="b" :class="{ sel: u && u.uid === sel, tip: u && (tip?.do === 'place' || tip?.do === 'sell') && tip.unit.uid === u.uid }">
           <div v-if="u" class="bu" :data-uid="u.uid" :style="{ '--c': COST_COLORS[BY_ID[u.id].cost], opacity: dragged === u ? .3 : 1 }"><Creature :id="u.id" :star="u.star" /><span class="st"><b v-for="s in u.star" :key="s" /></span></div>
         </div></div>
       </section>
@@ -156,13 +162,14 @@ const place = (n: number) => n === 1 ? '1re' : `${n}e`
           <p v-if="infos && !dragged" class="hint">Touche une créature pour voir sa fiche, sans l’acheter.</p>
           <div v-if="dragged" class="sellzone" data-sell>Lâche ici pour vendre {{ sellPrice(dragged) }} perles</div>
           <div v-else class="cards">
-            <button v-for="(id, k) in p.shop" :key="k" class="card" :class="{ empty: !id, poor: id && p.gold < BY_ID[id].cost, dup: owned(id) }" :disabled="!id" :style="id ? { '--c': COST_COLORS[BY_ID[id].cost] } : {}" @click="buy(k)">
+            <button v-for="(id, k) in p.shop" :key="k" class="card" :class="{ empty: !id, poor: id && p.gold < BY_ID[id].cost, dup: owned(id), tip: tip?.do === 'buy' && tip.slot === k }" :disabled="!id" :style="id ? { '--c': COST_COLORS[BY_ID[id].cost] } : {}" @click="buy(k)">
               <template v-if="id"><span class="cost">{{ BY_ID[id].cost }}</span><span v-if="owned(id)" class="own">{{ owned(id) }}/3</span><div class="pic"><Creature :id="id" :star="1" /></div><b>{{ BY_ID[id].names[0] }}</b><em :style="{ color: ROLES[BY_ID[id].role].color }">{{ ROLES[BY_ID[id].role].name }}</em><small v-for="t in BY_ID[id].traits" :key="t">{{ TRAITS[t].name }}</small></template>
             </button>
           </div>
+          <div v-if="tip && !dragged" class="advice" role="status"><b>Conseil</b><span>{{ tip.text }}</span><button aria-label="Désactiver les conseils" @click="setAide(false); say('Conseils désactivés. Tu peux les remettre dans « ? ».')">×</button></div>
           <div class="acts">
-            <button class="btn" :disabled="p.gold < 2" @click="act(() => game.reroll(p))">Relancer<small>2 perles</small></button>
-            <button class="btn" :disabled="p.gold < 4 || p.level >= MAX_LEVEL" @click="act(() => game.buyXp(p))">Niveau {{ p.level }}<small>{{ p.level >= MAX_LEVEL ? 'maximum' : `${p.xp}/${XP_NEEDED[p.level]} XP · 4 perles` }}</small></button>
+            <button class="btn" :class="{ tip: tip?.do === 'roll' }" :disabled="p.gold < 2" @click="act(() => game.reroll(p))">Relancer<small>2 perles</small></button>
+            <button class="btn" :class="{ tip: tip?.do === 'level' }" :disabled="p.gold < 4 || p.level >= MAX_LEVEL" @click="act(() => game.buyXp(p))">Niveau {{ p.level }}<small>{{ p.level >= MAX_LEVEL ? 'maximum' : `${p.xp}/${XP_NEEDED[p.level]} XP · 4 perles` }}</small></button>
             <button class="btn go" @click="go">Combattre<small>{{ board.length }}/{{ p.level }} placées</small></button>
           </div>
           <button class="btn codex" @click="codex = true">Toutes les créatures et leurs chances</button>
@@ -208,6 +215,7 @@ const place = (n: number) => n === 1 ? '1re' : `${n}e`
       <ul><li><b>Achète</b> des créatures, puis touche-les et touche une case pour les placer. Tu peux aussi les glisser.</li><li><b>Trois identiques</b> fusionnent : c’est la mue. Pour la forme finale, il faut 3 deuxièmes formes à 1 perle, et 2 seulement à partir de 2 perles.</li><li><b>Touche une créature</b> pour voir son rôle, ses stats et son pouvoir, même pendant un combat.</li><li><b>Combine les familles</b> pour activer les synergies.</li><li><b>Épargne</b> : chaque dizaine de perles en rapporte une par manche, jusqu’à 5.</li><li><b>Monte de niveau</b> pour placer plus de créatures et en voir de plus rares.</li></ul>
       <div class="diff" role="group" aria-label="Difficulté"><button v-for="(d, k) in DIFFICULTIES" :key="k" :aria-pressed="game.difficulty === k" @click="setDifficulty(k)">{{ d.name }}</button></div>
       <p class="hint">{{ DIFFICULTIES[game.difficulty].text }}</p>
+      <label class="aide"><input type="checkbox" :checked="aide" @change="setAide(($event.target as HTMLInputElement).checked)" /> Me conseiller quoi faire pendant la partie</label>
       <button class="btn go" @click="help = false">Jouer</button>
     </div></div>
   </main>
@@ -245,6 +253,9 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .acts { display: flex; gap: 6px } .cards + .acts, .sellzone + .acts { margin-top: 8px } .acts .btn { flex: 1 }
 .btn { min-height: 46px; border-radius: 8px; background: var(--sand2); font-weight: 650; font-size: 15px; line-height: 1.15; padding: 4px 8px } .btn small { display: block; font-weight: 450; font-size: 11px }
 .btn:disabled { opacity: .5 } .btn.go { background: var(--coral); color: #fff }
+.advice { display: grid; grid-template-columns: auto 1fr 40px; gap: 8px; align-items: center; background: var(--ink); color: #fff; border-radius: 8px; padding: 4px 4px 4px 10px; margin: 8px 0; font-size: 13px; min-height: 48px } .advice b { color: var(--gold) } .advice button { width: 40px; height: 40px; font-size: 20px; color: #fff }
+.tip { outline: 3px solid var(--gold); outline-offset: 1px }
+.aide { display: flex; gap: 10px; align-items: center; min-height: 44px; font-size: 15px } .aide input { width: 22px; height: 22px; accent-color: var(--coral) }
 .codex { width: 100%; margin-top: 6px; min-height: 40px; font-size: 14px }
 .members { display: flex; gap: 6px; overflow-x: auto; margin-top: 7px; padding: 2px } .members div { flex: none; width: 58px; text-align: center; opacity: .5 } .members .on { opacity: 1 } .members .cr { height: 40px; border-bottom: 3px solid var(--c) } .members small { font-size: 11px; display: block; overflow: hidden; text-overflow: ellipsis }
 .odds { font-size: 11px; color: var(--mut); margin-top: 8px; display: flex; flex-wrap: wrap; gap: 3px 8px } .odds i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 3px }
