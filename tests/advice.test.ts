@@ -27,3 +27,9 @@ it('donne des conseils jouables qui battent la moyenne en Normal', () => {
   }
   expect(sum / N).toBeLessThan(4.5)
 }, 60000)
+it('conseille de vendre les exemplaires devenus inutiles', () => {
+  const g = new Game(2), p = g.players[0]; p.level = 1; p.gold = 0; p.shop = [null, null, null, null, null]
+  p.units = [{ uid: 1, id: 'pincou', star: 3, cell: 3, bench: -1 }, { uid: 2, id: 'pincou', star: 1, cell: null, bench: 0 }]
+  const a = advise(g, p)
+  expect(a.do).toBe('sell'); expect(a.do === 'sell' && a.unit.uid).toBe(2)
+})
