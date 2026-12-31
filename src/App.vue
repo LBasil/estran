@@ -2,10 +2,11 @@
 import { computed, customRef, onMounted, onUnmounted, ref, watch } from 'vue'
 import Board from './components/Board.vue'
 import Creature from './components/Creature.vue'
+import Codex from './components/Codex.vue'
 import Sheet from './components/Sheet.vue'
 import { Combat, type Fighter } from './engine/combat'
 import { useGame } from './useGame'
-import { BENCH, BY_ID, COST_COLORS, DIFFICULTIES, effectsOf, MAX_LEVEL, ODDS, ROLES, TRAITS, XP_NEEDED, type Star, type TraitId } from './engine/data'
+import { BENCH, BY_ID, COST_COLORS, CREATURES, DIFFICULTIES, effectsOf, MAX_LEVEL, ODDS, ROLES, TRAITS, XP_NEEDED, type Star, type TraitId } from './engine/data'
 import { interest, sellPrice, streakGold, type Unit } from './engine/game'
 
 const { game, me, phase, combat, frame, match, speed, pops, shots, report, traits, act, fight, skip, next, restart, setDifficulty, resumed } = useGame()
@@ -15,6 +16,7 @@ const sel = ref<number | null>(null)
 const trait = ref<TraitId | null>(null)
 const help = ref(!resumed)
 const quit = ref(false)
+const codex = ref(false)
 const ranking = ref(false)
 const bench = computed(() => Array.from({ length: BENCH }, (_, b) => p.value.units.find(u => u.cell === null && u.bench === b)))
 const board = computed(() => p.value.units.filter(u => u.cell !== null))
@@ -135,7 +137,8 @@ const place = (n: number) => n === 1 ? '1re' : `${n}e`
           <button v-for="t in traits" :key="t.id" :class="{ on: t.lvl }" :style="{ '--c': t.color }" @click="trait = trait === t.id ? null : t.id">{{ t.name }} <b>{{ t.n }}/{{ t.steps.find(s => s > t.n) ?? t.steps[t.steps.length - 1] }}</b></button>
           <p v-if="!traits.length">Place des créatures pour former des synergies.</p>
         </div>
-        <div v-if="trait" class="info"><p><b>{{ TRAITS[trait].name }}.</b> {{ TRAITS[trait].text }}</p><p>{{ TRAITS[trait].steps.map((s, i) => `${s} : ${effectsOf(trait!)[i]}`).join(' · ') }}</p></div>
+        <div v-if="trait" class="info"><p><b>{{ TRAITS[trait].name }}.</b> {{ TRAITS[trait].text }}</p><p>{{ TRAITS[trait].steps.map((s, i) => `${s} : ${effectsOf(trait!)[i]}`).join(' · ') }}</p>
+          <div class="members"><div v-for="c in CREATURES.filter(c => c.traits.includes(trait!)).sort((a, b) => a.cost - b.cost)" :key="c.id" :class="{ on: board.some(u => u.id === c.id) }" :style="{ '--c': COST_COLORS[c.cost] }"><Creature :id="c.id" :star="1" /><small>{{ c.names[0] }}</small></div></div></div>
 
         <Sheet v-if="phase === 'prep' && sheet && !dragged" :fighter="sheet.now" :base="sheet.base" @close="closeSheet">
           <button v-if="unit" class="btn" @click="sellSel">Vendre<small>{{ sellPrice(unit) }} {{ sellPrice(unit) > 1 ? 'perles' : 'perle' }}</small></button>
@@ -162,6 +165,7 @@ const place = (n: number) => n === 1 ? '1re' : `${n}e`
             <button class="btn" :disabled="p.gold < 4 || p.level >= MAX_LEVEL" @click="act(() => game.buyXp(p))">Niveau {{ p.level }}<small>{{ p.level >= MAX_LEVEL ? 'maximum' : `${p.xp}/${XP_NEEDED[p.level]} XP · 4 perles` }}</small></button>
             <button class="btn go" @click="go">Combattre<small>{{ board.length }}/{{ p.level }} placées</small></button>
           </div>
+          <button class="btn codex" @click="codex = true">Toutes les créatures et leurs chances</button>
           <p class="odds">Chances au niveau {{ p.level }} : <span v-for="(o, i) in ODDS[p.level]" :key="i"><i :style="{ background: COST_COLORS[i + 1] }" />{{ o }} %</span></p>
         </div>
 
@@ -189,6 +193,7 @@ const place = (n: number) => n === 1 ? '1re' : `${n}e`
     <div v-if="dragged && drag" class="fly" :style="{ left: drag.x + 'px', top: drag.y + 'px' }"><Creature :id="dragged.id" :star="dragged.star" /></div>
     <div v-if="toast" class="toast" role="status">{{ toast }}</div>
 
+    <Codex v-if="codex" :game="game" @close="codex = false" />
     <div v-if="quit" class="veil" @click.self="quit = false"><div class="modal" role="dialog" aria-label="Abandonner la partie">
       <h2 class="small">Abandonner la partie ?</h2>
       <p>Ta partie en cours sera perdue, et une nouvelle commencera aussitôt.</p>
@@ -240,6 +245,8 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .acts { display: flex; gap: 6px } .cards + .acts, .sellzone + .acts { margin-top: 8px } .acts .btn { flex: 1 }
 .btn { min-height: 46px; border-radius: 8px; background: var(--sand2); font-weight: 650; font-size: 15px; line-height: 1.15; padding: 4px 8px } .btn small { display: block; font-weight: 450; font-size: 11px }
 .btn:disabled { opacity: .5 } .btn.go { background: var(--coral); color: #fff }
+.codex { width: 100%; margin-top: 6px; min-height: 40px; font-size: 14px }
+.members { display: flex; gap: 6px; overflow-x: auto; margin-top: 7px; padding: 2px } .members div { flex: none; width: 58px; text-align: center; opacity: .5 } .members .on { opacity: 1 } .members .cr { height: 40px; border-bottom: 3px solid var(--c) } .members small { font-size: 11px; display: block; overflow: hidden; text-overflow: ellipsis }
 .odds { font-size: 11px; color: var(--mut); margin-top: 8px; display: flex; flex-wrap: wrap; gap: 3px 8px } .odds i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 3px }
 .fly { position: fixed; width: 64px; height: 64px; transform: translate(-50%, -70%); pointer-events: none; z-index: 5 }
 .toast { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 8px; z-index: 6; width: max-content; max-width: 88vw; pointer-events: none }

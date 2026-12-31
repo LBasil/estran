@@ -93,3 +93,12 @@ describe('difficulté', () => {
     delete s.difficulty; expect(Game.load(s).difficulty).toBe('normal')
   })
 })
+describe('chances en boutique', () => {
+  it('annonce ce que la boutique tire vraiment', () => {
+    const g = new Game(9), p = g.players[0]; p.level = 6
+    const want = g.shopChance(p, 'encrelet'); let hit = 0; const N = 20000
+    for (let k = 0; k < N; k++) { g.fillShop(p); if (p.shop.includes('encrelet')) hit++ }
+    expect(Math.abs(hit / N - want)).toBeLessThan(.015)
+    expect(g.shopChance(p, 'baleor', 2)).toBe(0)
+  })
+})
