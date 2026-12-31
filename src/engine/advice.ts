@@ -27,9 +27,11 @@ export function advise(g: Game, p: Player): Advice {
 
   // 2. Le meilleur plateau possible avec ce qu'on a.
   const best = bestBoard(p.units, p.level, 1.2)
-  const inn = best.find(u => u.cell === null)
-  if (inn) {
-    const out = board.length >= p.level ? board.find(u => !best.includes(u)) ?? null : null
+  // Deux exemplaires identiques se valent : on ne conseille jamais de les échanger.
+  const outs = board.filter(u => !best.includes(u))
+  const inn = best.filter(u => u.cell === null).find(u => { const k = outs.findIndex(o => o.id === u.id && o.star === u.star); if (k < 0) return true; outs.splice(k, 1); return false })
+  if (inn && (board.length < p.level || outs.length)) {
+    const out = board.length >= p.level ? outs[0] ?? null : null
     return { do: 'place', unit: inn, out, text: out ? `Mets ${name(inn)} à la place de ${name(out)} : ton équipe sera plus forte.` : `Place ${name(inn)} : il te reste une place sur le plateau.` }
   }
   // 3. Remplir le plateau.

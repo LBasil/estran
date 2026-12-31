@@ -3,6 +3,8 @@ import { computed, customRef, onMounted, onUnmounted, ref, watch } from 'vue'
 import Board from './components/Board.vue'
 import Creature from './components/Creature.vue'
 import Codex from './components/Codex.vue'
+import RoundDamage from './components/RoundDamage.vue'
+import Stats from './components/Stats.vue'
 import Sheet from './components/Sheet.vue'
 import { Combat, type Fighter } from './engine/combat'
 import { useGame } from './useGame'
@@ -10,7 +12,7 @@ import { BENCH, BY_ID, COST_COLORS, CREATURES, DIFFICULTIES, effectsOf, MAX_LEVE
 import { advise } from './engine/advice'
 import { interest, sellPrice, streakGold, type Unit } from './engine/game'
 
-const { game, me, phase, combat, frame, match, speed, pops, shots, report, traits, act, fight, skip, next, restart, setDifficulty, resumed } = useGame()
+const { game, me, phase, combat, frame, match, speed, pops, shots, report, traits, act, fight, skip, next, restart, setDifficulty, journal, games, lastRound, clearHistory, resumed } = useGame()
 // Le joueur est modifié sur place : ce ref suit « me », recréé à chaque action.
 const p = customRef(() => ({ get: () => me.value.p, set: () => {} }))
 const sel = ref<number | null>(null)
@@ -18,6 +20,7 @@ const trait = ref<TraitId | null>(null)
 const help = ref(!resumed)
 const quit = ref(false)
 const codex = ref(false)
+const stats = ref(false)
 // ---- Conseils, désactivables ----
 const AIDE = 'estran-aide'
 const aide = ref((() => { try { return localStorage.getItem(AIDE) !== 'non' } catch { return true } })())
@@ -120,6 +123,7 @@ const place = (n: number) => n === 1 ? '1re' : `${n}e`
       <button class="hp" @click="ranking = !ranking" :aria-expanded="ranking"><b>{{ p.hp }}</b> PV</button>
       <div class="mid"><b>Manche {{ phase === 'bilan' || phase === 'fin' ? game.round - 1 : game.round }}</b><span v-if="foe">contre {{ foe.name }}{{ match?.ghost ? ' (reflet)' : '' }}</span><span v-else>{{ game.alive.length }} joueurs en lice</span></div>
       <div class="tools">
+        <button class="q" @click="stats = true" aria-label="Historique et statistiques"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 20v-7M12 20V4M19 20v-11" /></svg></button>
         <button v-if="phase !== 'fin'" class="q" @click="quit = true" aria-label="Abandonner la partie"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 21V4M6 4h12l-3 4 3 4H6" /></svg></button>
         <button class="q" @click="help = true" aria-label="Règles">?</button>
       </div>
@@ -186,6 +190,7 @@ const place = (n: number) => n === 1 ? '1re' : `${n}e`
           <p v-if="report.lost">Tu perds {{ report.lost }} PV.</p>
           <p>Perles : +{{ report.income.base }} de base<template v-if="report.result === 'win'">, +1 victoire</template><template v-if="report.income.interest">, +{{ report.income.interest }} intérêts</template><template v-if="report.income.streak">, +{{ report.income.streak }} série</template></p>
           <button class="btn go" @click="watched = null; next()">Manche suivante</button>
+          <RoundDamage v-if="lastRound" :round="lastRound" />
         </div>
 
         <div v-else-if="phase === 'fin'" class="panel">
@@ -193,6 +198,8 @@ const place = (n: number) => n === 1 ? '1re' : `${n}e`
           <p>{{ p.hp > 0 ? 'Les sept autres sont repartis au large.' : `Tu as tenu ${game.round - 1} manches.` }}</p>
           <div class="diff" role="group" aria-label="Difficulté"><button v-for="(d, k) in DIFFICULTIES" :key="k" :aria-pressed="game.difficulty === k" @click="setDifficulty(k)">{{ d.name }}</button></div>
           <button class="btn go" @click="again">Nouvelle partie</button>
+          <button class="btn" @click="stats = true">Voir les stats de la partie</button>
+          <RoundDamage v-if="lastRound" :round="lastRound" />
         </div>
       </section>
     </div>
@@ -200,6 +207,7 @@ const place = (n: number) => n === 1 ? '1re' : `${n}e`
     <div v-if="dragged && drag" class="fly" :style="{ left: drag.x + 'px', top: drag.y + 'px' }"><Creature :id="dragged.id" :star="dragged.star" /></div>
     <div v-if="toast" class="toast" role="status">{{ toast }}</div>
 
+    <Stats v-if="stats" :journal="journal" :games="games" @close="stats = false" @clear="clearHistory" />
     <Codex v-if="codex" :game="game" @close="codex = false" />
     <div v-if="quit" class="veil" @click.self="quit = false"><div class="modal" role="dialog" aria-label="Abandonner la partie">
       <h2 class="small">Abandonner la partie ?</h2>
