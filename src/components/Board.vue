@@ -6,7 +6,7 @@ import { ROWS, globalCell, type Combat } from '../engine/combat'
 import type { Unit } from '../engine/game'
 import type { Pop, Shot } from '../useGame'
 
-const props = defineProps<{ units: Unit[]; combat: Combat | null; frame: number; pops: Pop[]; shots: Shot[]; speed: number; selected: number | null; drag: number | null; planning: boolean; watched: number | null; hint?: number | null }>()
+const props = defineProps<{ units: Unit[]; combat: Combat | null; frame: number; pops: Pop[]; shots: Shot[]; speed: number; selected: number | null; drag: number | null; planning: boolean; watched: number | null; hint?: number | null; target?: number | null }>()
 // Géométrie : hexagones pointe en haut, 7 colonnes et demie de large.
 const W = 100 / (COLS + .5), H = W * 1.1547, RATIO = H * .75 * (ROWS - 1) + H
 const xy = (p: number) => { const r = Math.floor(p / COLS), q = p % COLS; return { x: W * (q + .5 + (r & 1) * .5), y: H * (.5 + r * .75) } }
@@ -24,7 +24,7 @@ const list = computed(() => props.frame >= 0 && props.combat
 <template>
   <div class="board" :style="{ aspectRatio: `100 / ${RATIO}`, '--w': W + '%', '--sp': speed }">
     <svg class="grid" :viewBox="`0 0 100 ${RATIO}`">
-      <polygon v-for="c in cells" :key="c.p" :points="c.pts" :class="{ mine: c.mine, open: planning && c.mine && (selected !== null || drag !== null) }" :data-cell="c.mine ? c.p - 28 : undefined" />
+      <polygon v-for="c in cells" :key="c.p" :points="c.pts" :class="{ mine: c.mine, open: planning && c.mine && (selected !== null || drag !== null), target: c.mine && c.p - 28 === target }" :data-cell="c.mine ? c.p - 28 : undefined" />
     </svg>
     <div v-for="u in list" :key="u.k" class="u" :class="{ foe: u.foe, dead: u.dead, hex: framed(u.id, u.star), sel: u.uid >= 0 ? u.uid === selected : u.fk === watched, ghost: u.uid === drag, hint: u.uid >= 0 && u.uid === hint, stun: u.stun, hot: u.hot }" :style="{ ...at(u.pos), '--c': COST_COLORS[BY_ID[u.id].cost] }" :data-uid="u.uid >= 0 ? u.uid : undefined" :data-fk="u.fk >= 0 ? u.fk : undefined">
       <div class="body" :class="u.beat >= 0 && (u.beat ? 'b1' : 'b0')"><Creature :id="u.id" :star="u.star" :flip="u.foe" /></div>
@@ -44,6 +44,7 @@ const list = computed(() => props.frame >= 0 && props.combat
 polygon { fill: #1b5561; stroke: #2a6c78; stroke-width: .35 }
 polygon.mine { fill: #e5d8bd; stroke: #c9b88f }
 polygon.open { fill: #f6e9b8; stroke: #d99a1c }
+polygon.target { fill: #ffe08a; stroke: #b0521c; stroke-width: .9; animation: glow 1.2s ease-in-out infinite alternate } @keyframes glow { to { fill: #fff3c9 } }
 .u { position: absolute; width: calc(var(--w) * 1.02); aspect-ratio: 1; transform: translate(-50%, -56%); transition: left calc(.38s / var(--sp)) linear, top calc(.38s / var(--sp)) linear, opacity .35s; touch-action: none }
 .u[data-uid] { cursor: grab } .u[data-fk] { cursor: pointer }
 .u::before { content: ''; position: absolute; left: 14%; right: 14%; bottom: 2%; height: 24%; border-radius: 50%; background: var(--c); opacity: .75 }

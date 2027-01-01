@@ -136,7 +136,7 @@ const place = (n: number) => n === 1 ? '1re' : `${n}e`
 
     <div class="cols">
       <section class="left">
-        <Board :units="board" :combat="combat" :frame="frame" :pops="pops" :shots="shots" :speed="speed" :selected="sel" :drag="dragged?.uid ?? null" :planning="phase === 'prep'" :watched="watched" :hint="tip?.do === 'place' ? tip.out?.uid : null" />
+        <Board :units="board" :combat="combat" :frame="frame" :pops="pops" :shots="shots" :speed="speed" :selected="sel" :drag="dragged?.uid ?? null" :planning="phase === 'prep'" :watched="watched" :hint="tip?.do === 'place' ? tip.out?.uid : tip?.do === 'move' ? tip.unit.uid : null" :target="tip?.do === 'place' || tip?.do === 'move' ? tip.cell : null" />
         <div class="bench"><div v-for="(u, b) in bench" :key="b" class="slot" :data-bench="b" :class="{ sel: u && u.uid === sel, tip: u && (tip?.do === 'place' || tip?.do === 'sell') && tip.unit.uid === u.uid }">
           <div v-if="u" class="bu" :data-uid="u.uid" :style="{ '--c': COST_COLORS[BY_ID[u.id].cost], opacity: dragged === u ? .3 : 1 }"><Creature :id="u.id" :star="u.star" /><span class="st"><b v-for="s in u.star" :key="s" /></span></div>
         </div></div>
